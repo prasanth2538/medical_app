@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediMove — Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#0B1629;--navy2:#112040;--navy3:#1A3060;
+  --cyan:#00C8FF;--green:#00E5A0;--amber:#FFB800;--rose:#FF5A7E;
+  --text:#E8F0FF;--text2:#8BA3CC;--text3:#4A6490;
+  --card:rgba(17,32,64,0.9);--border:rgba(0,200,255,0.13);
+  --r:14px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,200,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,0.035) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;z-index:0;}
+#loginPage{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:var(--navy);}
+.lglow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,200,255,0.1) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.lbox{position:relative;z-index:1;background:var(--card);border:1px solid rgba(0,200,255,0.18);border-radius:20px;padding:44px 40px;width:420px;max-width:92vw;backdrop-filter:blur(16px);animation:fadeUp 0.5s ease both;}
+.lmark{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;text-align:center;}
+.lmark span{color:var(--cyan);}
+.lsub{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-top:4px;text-align:center;}
+.ltag{display:inline-block;margin-top:14px;background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.25);color:var(--cyan);font-size:12px;font-weight:600;padding:4px 14px;border-radius:20px;}
+.llogo{text-align:center;margin-bottom:28px;}
+.lfield{margin-bottom:16px;}
+.llbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:block;}
+.linp{width:100%;background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+.linp:focus{border-color:var(--cyan);}
+.linp::placeholder{color:var(--text3);}
+.lhint{font-size:11px;color:var(--text3);margin-top:16px;text-align:center;padding:10px;background:rgba(0,200,255,0.05);border-radius:8px;border:1px solid var(--border);}
+.lhint strong{color:var(--cyan);}
+.lerr{display:none;font-size:12px;color:var(--rose);margin-top:8px;text-align:center;}
+.lbtn{width:100%;margin-top:16px;padding:13px;border-radius:10px;border:none;background:var(--cyan);color:var(--navy);font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:background 0.2s,transform 0.15s;}
+.lbtn:hover{background:#30d8ff;transform:translateY(-1px);}
+#app{display:none;min-height:100vh;}
+#app.show{display:flex;}
+.sidebar{width:248px;min-height:100vh;background:var(--navy2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.slogo{padding:26px 22px 20px;border-bottom:1px solid var(--border);}
+.smark{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;color:#fff;}
+.smark span{color:var(--cyan);}
+.ssub{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.8px;margin-top:2px;}
+.sadmin{margin:14px 18px;padding:10px 12px;background:rgba(0,200,255,0.07);border:1px solid rgba(0,200,255,0.18);border-radius:10px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color 0.2s,background 0.2s;}
+.sadmin:hover{background:rgba(0,200,255,0.13);border-color:rgba(0,200,255,0.35);}
+.ap-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(5px);z-index:800;align-items:center;justify-content:center;}
+.ap-overlay.open{display:flex;}
+.ap-modal{background:var(--navy2);border:1px solid rgba(0,200,255,0.22);border-radius:20px;width:460px;max-width:94vw;max-height:90vh;overflow-y:auto;animation:fadeUp 0.25s ease both;}
+.ap-hero{background:linear-gradient(135deg,rgba(0,200,255,0.15),rgba(0,229,160,0.1));border-bottom:1px solid var(--border);padding:28px 28px 22px;display:flex;align-items:center;gap:18px;position:relative;}
+.ap-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--green));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--navy);flex-shrink:0;border:3px solid rgba(0,200,255,0.3);}
+.ap-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+.ap-role{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-top:2px;}
+.ap-id-badge{display:inline-block;font-family:monospace;font-size:12px;background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.25);color:var(--cyan);padding:3px 10px;border-radius:6px;margin-top:6px;}
+.ap-close{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.ap-close:hover{background:rgba(255,90,126,0.15);border-color:var(--rose);color:var(--rose);}
+.ap-body{padding:24px 28px;}
+.ap-section{margin-bottom:22px;}
+.ap-sec-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;}
+.ap-info-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.ap-info-row:last-child{border-bottom:none;}
+.ap-info-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;font-weight:600;}
+.ap-info-val{font-size:13px;color:var(--text);font-weight:500;}
+.ap-edit-row{margin-bottom:12px;}
+.ap-edit-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;display:block;}
+.ap-input{width:100%;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.18s;}
+.ap-input:focus{border-color:var(--cyan);}
+.ap-input::placeholder{color:var(--text3);}
+.ap-tabs{display:flex;gap:6px;margin-bottom:20px;}
+.ap-tab{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;text-align:center;}
+.ap-tab.active{background:rgba(0,200,255,0.1);border-color:rgba(0,200,255,0.35);color:var(--cyan);}
+.ap-panel{display:none;}.ap-panel.active{display:block;}
+.ap-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+.ap-stat{background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.ap-stat-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:#fff;}
+.ap-stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px;}
+.ap-activity{display:flex;flex-direction:column;gap:8px;}
+.ap-act-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(0,0,0,0.18);border-radius:8px;}
+.ap-act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ap-act-text{font-size:12px;color:var(--text2);flex:1;}
+.ap-act-time{font-size:10px;color:var(--text3);}
+.pw-strength{height:3px;border-radius:4px;margin-top:6px;transition:all 0.3s;}
+
+.sav{width:34px;height:34px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--cyan),var(--green));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--navy);}
+.sname{font-size:13px;font-weight:500;}
+.sid{font-size:10px;color:var(--text3);font-family:monospace;}
+.navsec{padding:14px 0 6px;}
+.navlbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:0 22px 6px;}
+.navitem{display:flex;align-items:center;gap:11px;padding:9px 22px;cursor:pointer;color:var(--text2);font-size:13.5px;border-left:3px solid transparent;transition:all 0.17s;}
+.navitem:hover{color:var(--text);background:rgba(0,200,255,0.05);}
+.navitem.active{color:var(--cyan);background:rgba(0,200,255,0.08);border-left-color:var(--cyan);font-weight:500;}
+.navico{font-size:15px;width:20px;text-align:center;}
+.navbadge{margin-left:auto;background:var(--rose);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+.sfooter{margin-top:auto;padding:14px 22px;border-top:1px solid var(--border);}
+.logout{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text3);cursor:pointer;transition:color 0.18s;}
+.logout:hover{color:var(--rose);}
+.main{margin-left:248px;flex:1;display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:1;}
+.topbar{height:62px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;background:rgba(11,22,41,0.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;}
+.ptitle{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;flex:1;}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--navy2);border:1px solid var(--border);border-radius:8px;padding:7px 13px;}
+.sbox input{background:none;border:none;outline:none;color:var(--text);font-size:13px;width:170px;font-family:'DM Sans',sans-serif;}
+.sbox input::placeholder{color:var(--text3);}
+.content{padding:24px 28px;flex:1;}
+.sec{display:none;}.sec.active{display:block;}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;backdrop-filter:blur(8px);transition:border-color 0.2s,transform 0.2s;animation:fadeUp 0.4s ease both;}
+.scard:hover{border-color:rgba(0,200,255,0.3);transform:translateY(-2px);}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--cyan));}
+.slbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:8px;}
+.sval{font-family:'Syne',sans-serif;font-size:30px;font-weight:700;color:#fff;line-height:1;margin-bottom:5px;}
+.schg{font-size:11px;}.schg.up{color:var(--green);}.schg.dn{color:var(--rose);}
+.sico{position:absolute;right:14px;top:14px;font-size:26px;opacity:0.13;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;backdrop-filter:blur(8px);}
+.cardhd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cardtitle{font-size:14px;font-weight:600;color:#fff;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+.btnp{background:var(--cyan);color:var(--navy);}.btnp:hover{background:#30d5ff;}
+.btng{background:transparent;border:1px solid var(--border);color:var(--text2);}.btng:hover{border-color:var(--cyan);color:var(--cyan);}
+.btnrose{background:rgba(255,90,126,0.15);border:1px solid rgba(255,90,126,0.3);color:var(--rose);}.btnrose:hover{background:rgba(255,90,126,0.25);}
+.btnsm{padding:5px 12px;font-size:12px;}
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:10px 18px;text-align:left;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.15);}
+tbody tr{border-bottom:1px solid rgba(0,200,255,0.05);transition:background 0.15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(0,200,255,0.04);}
+td{padding:11px 18px;font-size:13px;color:var(--text2);vertical-align:middle;}
+.tdm{color:var(--text);font-weight:500;}
+.avcell{display:flex;align-items:center;gap:9px;}
+.tav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.idtag{font-family:monospace;font-size:11px;color:var(--cyan);background:rgba(0,200,255,0.08);padding:2px 7px;border-radius:4px;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge::before{content:'●';font-size:7px;}
+.bg{background:rgba(0,229,160,0.12);color:var(--green);}
+.br{background:rgba(255,90,126,0.12);color:var(--rose);}
+.ba{background:rgba(255,184,0,0.12);color:var(--amber);}
+.bc{background:rgba(0,200,255,0.12);color:var(--cyan);}
+.bgr{background:rgba(138,163,204,0.12);color:var(--text2);}
+.acts{display:flex;gap:5px;}
+.icb{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;transition:all 0.15s;}
+.icb:hover{background:rgba(0,200,255,0.1);border-color:var(--cyan);}
+.icb.del:hover{background:rgba(255,90,126,0.1);border-color:var(--rose);}
+.sechd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sectitle{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.secsub{font-size:12px;color:var(--text3);margin-top:1px;}
+.fbar{display:flex;gap:8px;align-items:center;}
+.finp{background:var(--navy2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;width:180px;transition:border-color 0.2s;}
+.finp:focus{border-color:var(--cyan);}
+.finp::placeholder{color:var(--text3);}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(5px);z-index:800;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--navy2);border:1px solid rgba(0,200,255,0.22);border-radius:18px;width:500px;max-width:94vw;max-height:90vh;overflow-y:auto;padding:30px;animation:fadeUp 0.25s ease both;}
+.mtitle{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:3px;}
+.msub{font-size:13px;color:var(--text3);margin-bottom:22px;}
+.fgrp{margin-bottom:14px;}
+.flbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;display:block;}
+.finput{width:100%;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.18s;}
+.finput:focus{border-color:var(--cyan);}
+.finput::placeholder{color:var(--text3);}
+select.finput option{background:var(--navy2);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.mfooter{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);}
+.del-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);z-index:850;align-items:center;justify-content:center;}
+.del-overlay.open{display:flex;}
+.delbox{background:var(--navy2);border:1px solid rgba(255,90,126,0.25);border-radius:16px;padding:28px;width:360px;max-width:92vw;animation:fadeUp 0.2s ease both;text-align:center;}
+.delico{font-size:36px;margin-bottom:12px;}
+.deltitle{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px;}
+.delmsg{font-size:13px;color:var(--text2);margin-bottom:22px;line-height:1.6;}
+.delfooter{display:flex;gap:10px;justify-content:center;}
+.vrow{display:flex;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.vrow:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.vlbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;font-weight:600;min-width:130px;flex-shrink:0;}
+.vval{font-size:13px;color:var(--text);font-weight:500;}
+.cred-box{background:rgba(0,200,255,0.06);border:1px solid rgba(0,200,255,0.25);border-radius:12px;padding:20px;margin-bottom:6px;}
+.cred-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:4px;}
+.cred-sub{font-size:12px;color:var(--text3);margin-bottom:16px;}
+.cred-row{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px;}
+.cred-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;font-weight:600;}
+.cred-val{font-family:monospace;font-size:14px;color:#fff;font-weight:600;letter-spacing:1px;}
+.copy-btn{font-size:11px;background:rgba(0,200,255,0.15);border:1px solid rgba(0,200,255,0.3);color:var(--cyan);border-radius:6px;padding:3px 9px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.cred-warn{font-size:11px;color:var(--amber);margin-top:12px;display:flex;align-items:flex-start;gap:6px;line-height:1.5;}
+.toast{position:fixed;bottom:28px;right:28px;z-index:900;background:var(--navy2);border:1px solid rgba(0,229,160,0.3);border-radius:12px;padding:14px 20px;font-size:13px;color:var(--text);transform:translateY(80px);opacity:0;transition:all 0.3s ease;pointer-events:none;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.loading{text-align:center;padding:30px;color:var(--text3);font-size:14px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--navy3);border-radius:10px;}
+.doc-suggest-item{padding:10px 14px;cursor:pointer;font-size:13px;color:var(--text);display:flex;align-items:center;gap:10px;transition:background 0.12s;}
+.doc-suggest-item:hover{background:rgba(0,200,255,0.1);}
+.doc-suggest-item .ds-id{font-size:10px;font-family:monospace;color:var(--cyan);background:rgba(0,200,255,0.1);padding:2px 7px;border-radius:4px;}
+.doc-suggest-item .ds-spec{font-size:11px;color:var(--text3);margin-left:auto;}
+.doc-suggest-empty{padding:12px 14px;font-size:12px;color:var(--text3);text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="lglow"></div>
+  <div class="lbox">
+    <div class="llogo">
+      <div class="lmark">Medi<span>Move</span></div>
+      <div class="lsub">Hospital Management System</div>
+      <div class="ltag">⚙ Admin Portal</div>
+    </div>
+    <div class="lfield"><label class="llbl">Admin ID</label><input class="linp" id="lid" placeholder="ADMIN-MM-2026"/></div>
+    <div class="lfield"><label class="llbl">Password</label><input class="linp" id="lpw" type="password" placeholder="Enter your password"/></div>
+    <div class="lerr" id="lerr">⚠ Invalid credentials. Please try again.</div>
+    <div class="lhint">ID: <strong>ADMIN-MM-2026</strong> · Password: <strong>admin123</strong></div>
+    <button class="lbtn" onclick="doLogin()">Sign In to Dashboard →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<nav class="sidebar">
+  <div class="slogo"><div class="smark">Medi<span>Move</span></div><div class="ssub">Admin Portal</div></div>
+ <div class="sadmin" onclick="openAdminProfile()">
+  <div class="sav" id="sidebar-av">SA</div>
+  <div style="flex:1;min-width:0;">
+    <div class="sname" id="sidebar-name">Super Admin</div>
+    <div class="sid" id="sidebar-id">ADMIN-MM-2026</div>
+  </div>
+  <div style="font-size:10px;color:var(--text3)">⚙</div>
+</div>
+  <div class="navsec">
+    <div class="navlbl">Overview</div>
+    <div class="navitem active" onclick="nav(this,'dashboard')"><span class="navico">⊞</span>Dashboard</div>
+  </div>
+  <div class="navsec">
+    <div class="navlbl">Accounts</div>
+    <div class="navitem" onclick="nav(this,'doctors')"><span class="navico">🩺</span>Doctors</div>
+    <div class="navitem" onclick="nav(this,'patients')"><span class="navico">🛏</span>Patients<span class="navbadge" id="nb-pat">0</span></div>
+    <div class="navitem" onclick="nav(this,'lab')"><span class="navico">🔬</span>Lab Testers</div>
+  </div>
+  <div class="navsec">
+    <div class="navlbl">Hospital</div>
+    <div class="navitem" onclick="nav(this,'reports')"><span class="navico">📋</span>Reports</div>
+  </div>
+  <div class="sfooter"><div class="logout" onclick="doLogout()"><span>⏻</span>Sign Out</div></div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="ptitle" id="ptitle">Dashboard</div>
+    <div class="sbox"><span>🔍</span><input placeholder="Search name, ID…" oninput="globalSearch(this.value)"/></div>
+    <button class="btn btnp" onclick="openAdd(null)">＋ Add Account</button>
+  </div>
+  <div class="content">
+
+  <!-- DASHBOARD -->
+  <div id="sec-dashboard" class="sec active">
+    <div class="sgrid">
+      <div class="scard" style="--ac:var(--cyan)"><div class="slbl">Total Patients</div><div class="sval" id="s-pat">—</div><div class="schg up">▲ from database</div><div class="sico">🛏</div></div>
+      <div class="scard" style="--ac:var(--green);animation-delay:.08s"><div class="slbl">Active Doctors</div><div class="sval" id="s-doc">—</div><div class="schg up">▲ from database</div><div class="sico">🩺</div></div>
+      <div class="scard" style="--ac:var(--amber);animation-delay:.14s"><div class="slbl">Lab Testers</div><div class="sval" id="s-lab">—</div><div class="schg up">▲ registered</div><div class="sico">🔬</div></div>
+      <div class="scard" style="--ac:var(--rose);animation-delay:.2s"><div class="slbl">Total Reports</div><div class="sval" id="s-rep">—</div><div class="schg up">▲ uploaded</div><div class="sico">📋</div></div>
+    </div>
+    <div class="sechd"><div><div class="sectitle">Recent Patients</div><div class="secsub">From database</div></div><button class="btn btng btnsm" onclick="nav(document.querySelector('[onclick*=patients]'),'patients')">View All →</button></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Patient</th><th>ID</th><th>Doctor</th><th>Ward</th><th>Status</th></tr></thead><tbody id="dash-pat"></tbody></table></div></div>
+  </div>
+
+  <!-- DOCTORS -->
+  <div id="sec-doctors" class="sec">
+    <div class="sechd"><div><div class="sectitle">Doctor Accounts</div><div class="secsub">From MySQL database</div></div><div class="fbar"><input class="finp" placeholder="Search doctors…" oninput="filterTable('doc-tbody',this.value)"/><button class="btn btnp" onclick="openAdd('Doctor')">＋ Add Doctor</button></div></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Doctor</th><th>Doctor ID</th><th>Specialisation</th><th>Age</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead><tbody id="doc-tbody"></tbody></table></div></div>
+  </div>
+
+  <!-- PATIENTS -->
+  <div id="sec-patients" class="sec">
+    <div class="sechd"><div><div class="sectitle">Patient Accounts</div><div class="secsub">From MySQL database</div></div><div class="fbar"><input class="finp" placeholder="Search patients…" oninput="filterTable('pat-tbody',this.value)"/><button class="btn btnp" onclick="openAdd('Patient')">＋ Add Patient</button></div></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Patient</th><th>Patient ID</th><th>Age</th><th>Phone</th><th>Doctor</th><th>Ward</th><th>Status</th><th>Actions</th></tr></thead><tbody id="pat-tbody"></tbody></table></div></div>
+  </div>
+
+  <!-- LAB -->
+  <div id="sec-lab" class="sec">
+    <div class="sechd"><div><div class="sectitle">Lab Tester Accounts</div><div class="secsub">From MySQL database</div></div><div class="fbar"><input class="finp" placeholder="Search lab testers…" oninput="filterTable('lab-tbody',this.value)"/><button class="btn btnp" onclick="openAdd('Lab Tester')">＋ Add Lab Tester</button></div></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Lab Tester</th><th>Lab ID</th><th>Lab Type</th><th>Age</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead><tbody id="lab-tbody"></tbody></table></div></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div id="sec-reports" class="sec">
+    <div class="sechd"><div><div class="sectitle">Lab Reports</div><div class="secsub">All uploaded reports</div></div></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Patient ID</th><th>Doctor ID</th><th>Report Type</th><th>Status</th><th>Date</th></tr></thead><tbody id="rep-tbody"></tbody></table></div></div>
+  </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="overlay" id="addOverlay" onclick="if(event.target===this)closeAdd()">
+  <div class="modal">
+    <div class="mtitle" id="mtitle">Add New Account</div>
+    <div class="msub" id="msub">Credentials will be generated automatically</div>
+    <div class="fgrp"><label class="flbl">Account Type</label>
+      <select class="finput" id="f-type" onchange="updateFields()"><option>Patient</option><option>Doctor</option><option>Lab Tester</option></select>
+    </div>
+    <div class="frow">
+      <div class="fgrp"><label class="flbl">First Name</label><input class="finput" id="f-fname" placeholder="e.g. Rahul"/></div>
+      <div class="fgrp"><label class="flbl">Last Name</label><input class="finput" id="f-lname" placeholder="e.g. Kumar"/></div>
+    </div>
+    <div class="frow">
+      <div class="fgrp"><label class="flbl">Date of Birth</label><input class="finput" type="date" id="f-dob" onchange="calcAge()"/></div>
+      <div class="fgrp"><label class="flbl">Age (auto)</label><input class="finput" id="f-age" readonly style="opacity:0.6"/></div>
+    </div>
+    <div class="frow">
+      <div class="fgrp"><label class="flbl">Gender</label><select class="finput" id="f-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="fgrp"><label class="flbl">Phone</label><input class="finput" id="f-phone" placeholder="+91 98765 43210"/></div>
+    </div>
+    <div class="fgrp" id="f-spec-grp"><label class="flbl" id="f-spec-lbl">Specialisation</label><input class="finput" id="f-spec" placeholder="e.g. Cardiology"/></div>
+    <div class="fgrp" id="f-ward-grp"><label class="flbl">Ward / Bed</label>
+      <select class="finput" id="f-ward"><option>Ward A – 01</option><option>Ward A – 02</option><option>Ward B – 01</option><option>ICU – 01</option><option>OPD</option></select>
+    </div>
+    <div class="fgrp" id="f-doc-grp">
+      <label class="flbl">Assigned Doctor</label>
+      <div style="position:relative">
+        <input class="finput" id="f-doc" placeholder="Type to search doctors…" autocomplete="off" oninput="filterDocSuggest(this.value)" onfocus="filterDocSuggest(this.value)" onblur="setTimeout(function(){document.getElementById('doc-suggest').style.display='none';},180)"/>
+        <div id="doc-suggest" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--navy2);border:1px solid rgba(0,200,255,0.28);border-radius:10px;z-index:999;max-height:200px;overflow-y:auto;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,0.35);"></div>
+      </div>
+    </div>
+    <input type="hidden" id="f-editId"/>
+    <input type="hidden" id="f-editType"/>
+    <div class="mfooter">
+      <button class="btn btng" onclick="closeAdd()">Cancel</button>
+      <button class="btn btnp" id="save-btn" onclick="saveAccount()">✓ Generate Credentials</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREDENTIALS MODAL -->
+<div class="overlay" id="credOverlay" onclick="if(event.target===this)closeCred()">
+  <div class="modal">
+    <div class="mtitle">✅ Account Created</div>
+    <div class="msub">Hand these credentials directly to the user.</div>
+    <div class="cred-box">
+      <div class="cred-title">🔐 Login Credentials</div>
+      <div class="cred-sub" id="cred-name-sub">—</div>
+      <div class="cred-row"><div><div class="cred-lbl">User ID</div><div class="cred-val" id="cred-uid">—</div></div><button class="copy-btn" onclick="copyText('cred-uid')">Copy</button></div>
+      <div class="cred-row"><div><div class="cred-lbl">Password</div><div class="cred-val" id="cred-pw">—</div></div><button class="copy-btn" onclick="copyText('cred-pw')">Copy</button></div>
+      <div class="cred-row"><div><div class="cred-lbl">Portal</div><div class="cred-val" id="cred-portal">—</div></div></div>
+      <div class="cred-warn">⚠ This is the only time the password is shown. Write it down and give it to the user.</div>
+    </div>
+    <div class="mfooter"><button class="btn btnp" onclick="closeCred()">Done</button></div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="overlay" id="viewOverlay" onclick="if(event.target===this)closeView()">
+  <div class="modal">
+    <div class="mtitle" id="view-title">Account Details</div>
+    <div style="margin-top:16px" id="view-body"></div>
+    <div class="mfooter"><button class="btn btng" onclick="closeView()">Close</button></div>
+  </div>
+</div>
+<!-- ADMIN PROFILE MODAL -->
+<div class="ap-overlay" id="apOverlay" onclick="if(event.target===this)closeAdminProfile()">
+  <div class="ap-modal">
+    <div class="ap-hero">
+      <div class="ap-avatar" id="ap-av">SA</div>
+      <div>
+        <div class="ap-title" id="ap-name-display">Super Admin</div>
+        <div class="ap-role">⚙ Administrator</div>
+        <div class="ap-id-badge" id="ap-id-display">ADMIN-MM-2026</div>
+      </div>
+      <button class="ap-close" onclick="closeAdminProfile()">✕</button>
+    </div>
+    <div class="ap-body">
+      <div class="ap-tabs">
+        <button class="ap-tab active" onclick="apTab(this,'overview')">📊 Overview</button>
+        <button class="ap-tab" onclick="apTab(this,'edit')">✏️ Edit Profile</button>
+        <button class="ap-tab" onclick="apTab(this,'password')">🔐 Password</button>
+      </div>
+      <div class="ap-panel active" id="ap-panel-overview">
+        <div class="ap-section">
+          <div class="ap-sec-title">🏥 Hospital Stats</div>
+          <div class="ap-stat-grid">
+            <div class="ap-stat"><div class="ap-stat-val" id="ap-s-doc">—</div><div class="ap-stat-lbl">Doctors</div></div>
+            <div class="ap-stat"><div class="ap-stat-val" id="ap-s-pat">—</div><div class="ap-stat-lbl">Patients</div></div>
+            <div class="ap-stat"><div class="ap-stat-val" id="ap-s-lab">—</div><div class="ap-stat-lbl">Lab Testers</div></div>
+            <div class="ap-stat"><div class="ap-stat-val" id="ap-s-rep">—</div><div class="ap-stat-lbl">Reports</div></div>
+          </div>
+        </div>
+        <div class="ap-section">
+          <div class="ap-sec-title">🪪 Account Info</div>
+          <div class="ap-info-row"><span class="ap-info-lbl">Admin ID</span><span class="ap-info-val" id="ap-info-id">—</span></div>
+          <div class="ap-info-row"><span class="ap-info-lbl">Full Name</span><span class="ap-info-val" id="ap-info-name">—</span></div>
+          <div class="ap-info-row"><span class="ap-info-lbl">Role</span><span class="ap-info-val">Super Administrator</span></div>
+          <div class="ap-info-row"><span class="ap-info-lbl">Account Created</span><span class="ap-info-val" id="ap-info-created">—</span></div>
+        </div>
+        <div class="ap-section">
+          <div class="ap-sec-title">⚡ Recent Activity</div>
+          <div class="ap-activity" id="ap-activity"></div>
+        </div>
+      </div>
+      <div class="ap-panel" id="ap-panel-edit">
+        <div class="ap-edit-row"><label class="ap-edit-lbl">Display Name</label><input class="ap-input" id="ap-edit-name" placeholder="e.g. Super Admin"/></div>
+        <div class="ap-edit-row"><label class="ap-edit-lbl">Admin ID</label><input class="ap-input" id="ap-edit-id" placeholder="e.g. ADMIN-MM-2026"/></div>
+        <div class="ap-edit-row"><label class="ap-edit-lbl">Hospital Name</label><input class="ap-input" id="ap-edit-hospital" placeholder="e.g. MediMove Hospital"/></div>
+        <div class="ap-edit-row"><label class="ap-edit-lbl">Contact Email</label><input class="ap-input" type="email" id="ap-edit-email" placeholder="admin@medimove.com"/></div>
+        <div style="margin-top:18px;display:flex;gap:10px;">
+          <button class="btn btng" style="flex:1" onclick="closeAdminProfile()">Cancel</button>
+          <button class="btn btnp" style="flex:2" onclick="saveAdminProfile()">✓ Save Changes</button>
+        </div>
+      </div>
+      <div class="ap-panel" id="ap-panel-password">
+        <div style="background:rgba(255,184,0,0.07);border:1px solid rgba(255,184,0,0.2);border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:12px;color:var(--amber);line-height:1.6;">⚠ After changing your password, you will need to log in again.</div>
+        <div class="ap-edit-row"><label class="ap-edit-lbl">Current Password</label><input class="ap-input" type="password" id="ap-cur-pw" placeholder="Enter current password"/></div>
+        <div class="ap-edit-row">
+          <label class="ap-edit-lbl">New Password</label>
+          <input class="ap-input" type="password" id="ap-new-pw" placeholder="Min 8 characters" oninput="checkPwStrength(this.value)"/>
+          <div class="pw-strength" id="pw-strength-bar" style="width:0%;background:var(--rose)"></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;" id="pw-strength-lbl"></div>
+        </div>
+        <div class="ap-edit-row"><label class="ap-edit-lbl">Confirm New Password</label><input class="ap-input" type="password" id="ap-conf-pw" placeholder="Re-enter new password"/></div>
+        <div style="margin-top:18px;display:flex;gap:10px;">
+          <button class="btn btng" style="flex:1" onclick="closeAdminProfile()">Cancel</button>
+          <button class="btn btnp" style="flex:2" onclick="changeAdminPassword()">🔐 Update Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="del-overlay" id="delOverlay" onclick="if(event.target===this)closeDel()">
+  <div class="delbox">
+    <div class="delico">🗑</div>
+    <div class="deltitle">Delete Account?</div>
+    <div class="delmsg" id="delmsg">This will permanently remove the account.</div>
+    <div class="delfooter"><button class="btn btng" onclick="closeDel()">Cancel</button><button class="btn btnrose" onclick="confirmDelete()">Delete</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══ API BASE URL ══ */
+var API = 'http://localhost:5000/api';
+var allDoctors = [];
+
+/* ══ LOGIN ══ */
+function doLogin(){
+  var id=document.getElementById('lid').value.trim();
+  var pw=document.getElementById('lpw').value.trim();
+  var err=document.getElementById('lerr');
+  if(!id||!pw){err.style.display='block';err.textContent='⚠ Please enter ID and password.';return;}
+  fetch(API+'/auth/login',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user_id:id,password:pw})
+  })
+  .then(function(r){return r.json();})
+  .then(function(data){
+    if(data.token && data.role==='admin'){
+      localStorage.setItem('mm_token',data.token);
+      document.getElementById('loginPage').style.display='none';
+      document.getElementById('app').style.display='flex';
+      loadAll();
+    } else {
+      err.style.display='block';
+      err.textContent='⚠ '+(data.message||'Invalid credentials.');
+      setTimeout(function(){err.style.display='none';},3000);
+    }
+  })
+  .catch(function(){
+    err.style.display='block';
+    err.textContent='⚠ Cannot connect to server. Make sure backend is running.';
+    setTimeout(function(){err.style.display='none';},4000);
+  });
+}
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.getElementById('loginPage').style.display!=='none')doLogin();});
+/* ══ ADMIN PROFILE ══ */
+var adminProfile = {
+  name: localStorage.getItem('mm_admin_name') || 'Super Admin',
+  id: localStorage.getItem('mm_admin_id') || 'ADMIN-MM-2026',
+  hospital: localStorage.getItem('mm_hospital') || 'MediMove Hospital',
+  email: localStorage.getItem('mm_admin_email') || ''
+};
+function openAdminProfile(){
+  var av=(adminProfile.name.split(' ').map(function(w){return w[0]||'';}).join('').toUpperCase()).slice(0,2)||'SA';
+  document.getElementById('ap-av').textContent=av;
+  document.getElementById('sidebar-av').textContent=av;
+  document.getElementById('ap-name-display').textContent=adminProfile.name;
+  document.getElementById('ap-id-display').textContent=adminProfile.id;
+  document.getElementById('ap-info-id').textContent=adminProfile.id;
+  document.getElementById('ap-info-name').textContent=adminProfile.name;
+  document.getElementById('ap-info-created').textContent=new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('ap-edit-name').value=adminProfile.name;
+  document.getElementById('ap-edit-id').value=adminProfile.id;
+  document.getElementById('ap-edit-hospital').value=adminProfile.hospital;
+  document.getElementById('ap-edit-email').value=adminProfile.email;
+  document.getElementById('ap-s-doc').textContent=document.getElementById('s-doc').textContent||'—';
+  document.getElementById('ap-s-pat').textContent=document.getElementById('s-pat').textContent||'—';
+  document.getElementById('ap-s-lab').textContent=document.getElementById('s-lab').textContent||'—';
+  document.getElementById('ap-s-rep').textContent=document.getElementById('s-rep').textContent||'—';
+  var log=JSON.parse(localStorage.getItem('mm_activity')||'[]');
+  var act=document.getElementById('ap-activity');
+  if(!log.length){act.innerHTML='<div class="ap-act-item"><div class="ap-act-dot" style="background:var(--cyan)"></div><div class="ap-act-text">Logged into Admin Portal</div><div class="ap-act-time">Just now</div></div>';}
+  else{act.innerHTML=log.slice(-5).reverse().map(function(l){return'<div class="ap-act-item"><div class="ap-act-dot" style="background:'+l.color+'"></div><div class="ap-act-text">'+l.text+'</div><div class="ap-act-time">'+l.time+'</div></div>';}).join('');}
+  apTab(document.querySelector('.ap-tab'),'overview');
+  document.getElementById('apOverlay').classList.add('open');
+}
+function closeAdminProfile(){document.getElementById('apOverlay').classList.remove('open');}
+function apTab(el,panel){
+  document.querySelectorAll('.ap-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.ap-panel').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('ap-panel-'+panel).classList.add('active');
+}
+function saveAdminProfile(){
+  var name=document.getElementById('ap-edit-name').value.trim();
+  var id=document.getElementById('ap-edit-id').value.trim();
+  var hospital=document.getElementById('ap-edit-hospital').value.trim();
+  var email=document.getElementById('ap-edit-email').value.trim();
+  if(!name||!id){showToast('⚠ Name and Admin ID are required.');return;}
+  adminProfile.name=name;adminProfile.id=id;adminProfile.hospital=hospital;adminProfile.email=email;
+  localStorage.setItem('mm_admin_name',name);localStorage.setItem('mm_admin_id',id);
+  localStorage.setItem('mm_hospital',hospital);localStorage.setItem('mm_admin_email',email);
+  document.getElementById('sidebar-name').textContent=name;
+  document.getElementById('sidebar-id').textContent=id;
+  var av=(name.split(' ').map(function(w){return w[0]||'';}).join('').toUpperCase()).slice(0,2)||'SA';
+  document.getElementById('sidebar-av').textContent=av;
+  logActivity('✏️ Profile updated — name set to '+name,'var(--green)');
+  showToast('✅ Profile saved!');closeAdminProfile();
+}
+function checkPwStrength(pw){
+  var bar=document.getElementById('pw-strength-bar');
+  var lbl=document.getElementById('pw-strength-lbl');
+  if(!pw){bar.style.width='0%';lbl.textContent='';return;}
+  var score=0;
+  if(pw.length>=8)score++;if(pw.length>=12)score++;
+  if(/[A-Z]/.test(pw))score++;if(/[0-9]/.test(pw))score++;if(/[^A-Za-z0-9]/.test(pw))score++;
+  var levels=[['0%','var(--rose)',''],['20%','var(--rose)','Weak'],['40%','var(--amber)','Fair'],['65%','var(--amber)','Good'],['85%','var(--cyan)','Strong'],['100%','var(--green)','Very Strong']];
+  var l=levels[Math.min(score,5)];
+  bar.style.width=l[0];bar.style.background=l[1];lbl.textContent=l[2];lbl.style.color=l[1];
+}
+function changeAdminPassword(){
+  var cur=document.getElementById('ap-cur-pw').value;
+  var nw=document.getElementById('ap-new-pw').value;
+  var conf=document.getElementById('ap-conf-pw').value;
+  if(!cur){showToast('⚠ Enter your current password.');return;}
+  if(nw.length<8){showToast('⚠ New password must be at least 8 characters.');return;}
+  if(nw!==conf){showToast('⚠ Passwords do not match.');return;}
+  fetch(API+'/auth/change-password',{
+    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('mm_token')},
+    body:JSON.stringify({admin_id:adminProfile.id,current_password:cur,new_password:nw})
+  })
+  .then(function(r){return r.json();})
+  .then(function(data){
+    if(data.success||data.message==='Password updated'){
+      logActivity('🔐 Password changed','var(--cyan)');
+      showToast('✅ Password updated! Logging out…');
+      closeAdminProfile();setTimeout(doLogout,1800);
+    } else {showToast('⚠ '+(data.message||'Current password is incorrect.'));}
+  })
+  .catch(function(){showToast('⚠ Backend not reachable. Password not changed.');});
+}
+function logActivity(text,color){
+  var log=JSON.parse(localStorage.getItem('mm_activity')||'[]');
+  log.push({text:text,color:color||'var(--cyan)',time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  if(log.length>20)log=log.slice(-20);
+  localStorage.setItem('mm_activity',JSON.stringify(log));
+}
+function doLogout(){
+  localStorage.removeItem('mm_token');
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+}
+
+/* ══ NAV ══ */
+function nav(el,sec){
+  document.querySelectorAll('.navitem').forEach(function(n){n.classList.remove('active');});
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('sec-'+sec).classList.add('active');
+  var t={dashboard:'Dashboard',doctors:'Doctor Accounts',patients:'Patient Accounts',lab:'Lab Tester Accounts',reports:'Lab Reports'};
+  document.getElementById('ptitle').textContent=t[sec]||sec;
+  if(sec==='doctors')loadDoctors();
+  if(sec==='patients')loadPatients();
+  if(sec==='lab')loadLab();
+  if(sec==='reports')loadReports();
+}
+
+/* ══ LOAD ALL DATA ══ */
+function loadAll(){
+  loadDoctors();loadPatients();loadLab();loadReports();loadDashboard();
+}
+
+var grds=['linear-gradient(135deg,#00c8ff,#00e5a0)','linear-gradient(135deg,#ffb800,#ff5a7e)','linear-gradient(135deg,#7c3aed,#c084fc)','linear-gradient(135deg,#00e5a0,#00c8ff)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#00c8ff,#7c3aed)'];
+var tcs=['var(--navy)','#fff','#fff','var(--navy)','#fff','#fff'];
+function grd(i){return grds[i%grds.length];}function tc(i){return tcs[i%tcs.length];}
+function ini(r){return((r.first_name||'?')[0]+((r.last_name||'?')[0]||'')).toUpperCase();}
+function bdg(s){var m={Active:'bg','On Leave':'ba',Admitted:'bg','Under Obs.':'ba',Critical:'br',OPD:'bc',Inactive:'bgr',Pending:'ba',Completed:'bg'};return'<span class="badge '+(m[s]||'bgr')+'">'+s+'</span>';}
+function abt(type,id){return'<div class="acts"><div class="icb" onclick="viewRec(\''+type+'\',\''+id+'\')">👁</div><div class="icb" onclick="editRec(\''+type+'\',\''+id+'\')">✏️</div><div class="icb del" onclick="delRec(\''+type+'\',\''+id+'\')">🗑</div></div>';}
+
+function loadDoctors(){
+  var tb=document.getElementById('doc-tbody');
+  tb.innerHTML='<tr><td colspan="7" class="loading">Loading from database…</td></tr>';
+  fetch(API+'/admin/doctors')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    tb.innerHTML='';
+    allDoctors = data;
+    if(!data.length){tb.innerHTML='<tr><td colspan="7" class="loading">No doctors yet. Add one!</td></tr>';return;}
+    document.getElementById('s-doc').textContent=data.length;
+    data.forEach(function(d,i){
+      tb.innerHTML+='<tr data-search="'+d.first_name+' '+d.last_name+' '+d.doctor_id+'"><td><div class="avcell"><div class="tav" style="background:'+grd(i)+';color:'+tc(i)+'">'+ini(d)+'</div><span class="tdm">Dr. '+d.first_name+' '+d.last_name+'</span></div></td><td><span class="idtag">'+d.doctor_id+'</span></td><td>'+(d.specialisation||'—')+'</td><td>'+(d.age||'—')+'y</td><td>'+(d.phone||'—')+'</td><td>'+bdg(d.status)+'</td><td>'+abt('doctors',d.doctor_id)+'</td></tr>';
+    });
+  })
+  .catch(function(){tb.innerHTML='<tr><td colspan="7" class="loading">⚠ Cannot reach server.</td></tr>';});
+}
+
+function loadPatients(){
+  var tb=document.getElementById('pat-tbody');
+  tb.innerHTML='<tr><td colspan="8" class="loading">Loading from database…</td></tr>';
+  fetch(API+'/admin/patients')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    tb.innerHTML='';
+    document.getElementById('s-pat').textContent=data.length;
+    document.getElementById('nb-pat').textContent=data.length;
+    if(!data.length){tb.innerHTML='<tr><td colspan="8" class="loading">No patients yet. Add one!</td></tr>';return;}
+    data.forEach(function(p,i){
+      tb.innerHTML+='<tr data-search="'+p.first_name+' '+p.last_name+' '+p.patient_id+'"><td><div class="avcell"><div class="tav" style="background:'+grd(i)+';color:'+tc(i)+'">'+ini(p)+'</div><span class="tdm">'+p.first_name+' '+p.last_name+'</span></div></td><td><span class="idtag">'+p.patient_id+'</span></td><td>'+(p.age||'—')+'y</td><td>'+(p.phone||'—')+'</td><td>'+(p.assigned_doctor||'—')+'</td><td>'+(p.ward||'—')+'</td><td>'+bdg(p.status)+'</td><td>'+abt('patients',p.patient_id)+'</td></tr>';
+    });
+  })
+  .catch(function(){tb.innerHTML='<tr><td colspan="8" class="loading">⚠ Cannot reach server.</td></tr>';});
+}
+
+function loadLab(){
+  var tb=document.getElementById('lab-tbody');
+  tb.innerHTML='<tr><td colspan="6" class="loading">Loading from database…</td></tr>';
+  fetch(API+'/admin/lab-testers')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    tb.innerHTML='';
+    document.getElementById('s-lab').textContent=data.length;
+    if(!data.length){tb.innerHTML='<tr><td colspan="6" class="loading">No lab testers yet. Add one!</td></tr>';return;}
+    data.forEach(function(l,i){
+      tb.innerHTML+='<tr data-search="'+l.first_name+' '+l.last_name+' '+l.lab_id+'"><td><div class="avcell"><div class="tav" style="background:'+grd(i+2)+';color:'+tc(i+2)+'">'+ini(l)+'</div><span class="tdm">'+l.first_name+' '+l.last_name+'</span></div></td><td><span class="idtag">'+l.lab_id+'</span></td><td>'+(l.lab_type||'—')+'</td><td>'+(l.age||'—')+'y</td><td>'+(l.phone||'—')+'</td><td>'+bdg(l.status)+'</td><td>'+abt('lab',l.lab_id)+'</td></tr>';
+    });
+  })
+  .catch(function(){tb.innerHTML='<tr><td colspan="6" class="loading">⚠ Cannot reach server.</td></tr>';});
+}
+
+function loadReports(){
+  var tb=document.getElementById('rep-tbody');
+  tb.innerHTML='<tr><td colspan="5" class="loading">Loading…</td></tr>';
+  fetch(API+'/admin/reports')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    tb.innerHTML='';
+    document.getElementById('s-rep').textContent=data.length;
+    if(!data.length){tb.innerHTML='<tr><td colspan="5" class="loading">No reports yet.</td></tr>';return;}
+    data.forEach(function(r){
+      tb.innerHTML+='<tr><td><span class="idtag">'+r.patient_id+'</span></td><td><span class="idtag">'+r.doctor_id+'</span></td><td>'+r.report_type+'</td><td>'+bdg(r.status)+'</td><td>'+new Date(r.created_at).toLocaleDateString()+'</td></tr>';
+    });
+  })
+  .catch(function(){tb.innerHTML='<tr><td colspan="5" class="loading">⚠ Cannot reach server.</td></tr>';});
+}
+
+function loadDashboard(){
+  var tb=document.getElementById('dash-pat');
+  fetch(API+'/admin/patients')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    tb.innerHTML='';
+    data.slice(0,5).forEach(function(p,i){
+      tb.innerHTML+='<tr><td><div class="avcell"><div class="tav" style="background:'+grd(i)+';color:'+tc(i)+'">'+ini(p)+'</div><span class="tdm">'+p.first_name+' '+p.last_name+'</span></div></td><td><span class="idtag">'+p.patient_id+'</span></td><td>'+(p.assigned_doctor||'—')+'</td><td>'+(p.ward||'—')+'</td><td>'+bdg(p.status)+'</td></tr>';
+    });
+    if(!data.length)tb.innerHTML='<tr><td colspan="5" class="loading">No patients yet.</td></tr>';
+  });
+}
+
+/* ══ FILTER ══ */
+function filterTable(id,q){document.querySelectorAll('#'+id+' tr').forEach(function(r){r.style.display=(r.dataset.search||r.textContent).toLowerCase().indexOf(q.toLowerCase())>-1?'':'none';});}
+function globalSearch(q){if(!q)return;['doc-tbody','pat-tbody','lab-tbody'].forEach(function(id){filterTable(id,q);});}
+
+/* ══ FORM ══ */
+function calcAge(){var d=document.getElementById('f-dob').value;if(!d){document.getElementById('f-age').value='';return;}document.getElementById('f-age').value=(new Date().getFullYear()-new Date(d).getFullYear())+'y';}
+function updateFields(){
+  var t=document.getElementById('f-type').value;
+  var sg=document.getElementById('f-spec-grp'),wg=document.getElementById('f-ward-grp'),dg=document.getElementById('f-doc-grp');
+  if(t==='Patient'){sg.style.display='none';wg.style.display='';dg.style.display='';}
+  else if(t==='Doctor'){sg.style.display='';wg.style.display='none';dg.style.display='none';document.getElementById('f-spec-lbl').textContent='Specialisation';}
+  else{sg.style.display='';wg.style.display='none';dg.style.display='none';document.getElementById('f-spec-lbl').textContent='Lab Type';}
+}
+
+function openAdd(type){
+  document.getElementById('mtitle').textContent='Add New Account';
+  document.getElementById('msub').textContent='Credentials will be generated automatically';
+  document.getElementById('f-editId').value='';
+  document.getElementById('f-editType').value='';
+  document.getElementById('save-btn').textContent='✓ Generate Credentials';
+  ['f-fname','f-lname','f-phone','f-spec','f-age','f-doc'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('f-dob').value='';
+  document.getElementById('f-gender').value='Male';
+  document.getElementById('f-type').value=type||'Patient';
+  updateFields();
+  if(!allDoctors.length){fetch(API+'/admin/doctors').then(function(r){return r.json();}).then(function(d){allDoctors=d;});}
+  document.getElementById('addOverlay').classList.add('open');
+}
+function closeAdd(){document.getElementById('addOverlay').classList.remove('open');}
+
+/* ══ DOCTOR AUTOCOMPLETE ══ */
+function filterDocSuggest(q){
+  var box=document.getElementById('doc-suggest');
+  var type=document.getElementById('f-type').value;
+  if(type!=='Patient'){box.style.display='none';return;}
+  var docs=allDoctors;
+  if(!docs.length){
+    fetch(API+'/admin/doctors').then(function(r){return r.json();}).then(function(d){allDoctors=d;filterDocSuggest(q);});
+    return;
+  }
+  var filtered=docs.filter(function(d){
+    var full='Dr. '+d.first_name+' '+d.last_name;
+    return !q||full.toLowerCase().indexOf(q.toLowerCase())>-1||d.doctor_id.toLowerCase().indexOf(q.toLowerCase())>-1||(d.specialisation||'').toLowerCase().indexOf(q.toLowerCase())>-1;
+  });
+  if(!filtered.length){box.innerHTML='<div class="doc-suggest-empty">No doctors found</div>';box.style.display='block';return;}
+  box.innerHTML=filtered.slice(0,8).map(function(d){
+    var full='Dr. '+d.first_name+' '+d.last_name;
+    return '<div class="doc-suggest-item" onmousedown="selectDoctor(\''+full+'\')"><span>'+full+'</span><span class="ds-id">'+d.doctor_id+'</span><span class="ds-spec">'+(d.specialisation||'')+'</span></div>';
+  }).join('');
+  box.style.display='block';
+}
+function selectDoctor(name){
+  document.getElementById('f-doc').value=name;
+  document.getElementById('doc-suggest').style.display='none';
+}
+
+/* ══ SAVE — calls real API ══ */
+function saveAccount(){
+  var type=document.getElementById('f-type').value;
+  var fname=document.getElementById('f-fname').value.trim();
+  var lname=document.getElementById('f-lname').value.trim();
+  var phone=document.getElementById('f-phone').value.trim();
+  var dob=document.getElementById('f-dob').value;
+  var gender=document.getElementById('f-gender').value;
+  var spec=document.getElementById('f-spec').value.trim();
+  var ward=document.getElementById('f-ward').value;
+  var doctor=document.getElementById('f-doc').value.trim();
+  var eid=document.getElementById('f-editId').value;
+  var etype=document.getElementById('f-editType').value;
+  if(!fname||!lname){showToast('⚠️ Name is required.');return;}
+  var age=dob?(new Date().getFullYear()-new Date(d=dob).getFullYear()):0;
+  document.getElementById('save-btn').textContent='Saving…';
+
+  if(eid){
+    /* EDIT */
+    var url,body;
+    if(etype==='doctors'){url=API+'/admin/doctors/'+eid;body={first_name:fname,last_name:lname,phone:phone,dob:dob,age:age,gender:gender,specialisation:spec,status:'Active'};}
+    else if(etype==='patients'){url=API+'/admin/patients/'+eid;body={first_name:fname,last_name:lname,phone:phone,dob:dob,age:age,gender:gender,ward:ward,assigned_doctor:doctor,status:'Admitted'};}
+    else{url=API+'/admin/lab-testers/'+eid;body={first_name:fname,last_name:lname,phone:phone,dob:dob,age:age,gender:gender,lab_type:spec,status:'Active'};}
+    fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json();})
+    .then(function(){closeAdd();loadAll();showToast('✅ Account updated!');})
+    .catch(function(){showToast('⚠ Update failed.');document.getElementById('save-btn').textContent='✓ Save';});
+  } else {
+    /* CREATE */
+    var endpoint,body2;
+    if(type==='Doctor'){endpoint='/admin/doctors';body2={first_name:fname,last_name:lname,phone:phone,dob:dob,age:age,gender:gender,specialisation:spec};}
+    else if(type==='Patient'){endpoint='/admin/patients';body2={first_name:fname,last_name:lname,phone:phone,dob:dob,age:age,gender:gender,ward:ward,assigned_doctor:doctor};}
+    else{endpoint='/admin/lab-testers';body2={first_name:fname,last_name:lname,phone:phone,dob:dob,age:age,gender:gender,lab_type:spec};}
+    fetch(API+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body2)})
+    .then(function(r){return r.json();})
+    .then(function(data){
+      closeAdd();loadAll();
+      var uid=data.doctor_id||data.patient_id||data.lab_id;
+      var portal=type==='Patient'?'MediMove Mobile App':type==='Doctor'?'Web Dashboard':'Lab Portal';
+      document.getElementById('cred-name-sub').textContent='Generated for '+fname+' '+lname+' ('+type+')';
+      document.getElementById('cred-uid').textContent=uid;
+      document.getElementById('cred-pw').textContent=data.password;
+      document.getElementById('cred-portal').textContent=portal;
+      document.getElementById('credOverlay').classList.add('open');
+    })
+    .catch(function(){showToast('⚠ Could not create account. Check backend.');document.getElementById('save-btn').textContent='✓ Generate Credentials';});
+  }
+}
+function closeCred(){document.getElementById('credOverlay').classList.remove('open');}
+
+/* ══ VIEW ══ */
+function viewRec(type,id){
+  var url=type==='doctors'?API+'/admin/doctors':type==='patients'?API+'/admin/patients':API+'/admin/lab-testers';
+  fetch(url).then(function(r){return r.json();}).then(function(data){
+    var rec=data.find(function(x){return(x.doctor_id||x.patient_id||x.lab_id)===id;});
+    if(!rec){showToast('Record not found.');return;}
+    var fields=[];
+    if(type==='doctors')fields=[['Name','Dr. '+rec.first_name+' '+rec.last_name],['Doctor ID',rec.doctor_id],['Phone',rec.phone||'—'],['DOB',rec.dob||'—'],['Age',(rec.age||'—')+'y'],['Gender',rec.gender||'—'],['Specialisation',rec.specialisation||'—'],['Status',rec.status]];
+    else if(type==='patients')fields=[['Name',rec.first_name+' '+rec.last_name],['Patient ID',rec.patient_id],['Phone',rec.phone||'—'],['DOB',rec.dob||'—'],['Age',(rec.age||'—')+'y'],['Gender',rec.gender||'—'],['Ward',rec.ward||'—'],['Doctor',rec.assigned_doctor||'—'],['Status',rec.status]];
+    else fields=[['Name',rec.first_name+' '+rec.last_name],['Lab ID',rec.lab_id],['Phone',rec.phone||'—'],['DOB',rec.dob||'—'],['Age',(rec.age||'—')+'y'],['Gender',rec.gender||'—'],['Lab Type',rec.lab_type||'—'],['Status',rec.status]];
+    document.getElementById('view-title').textContent='Account Details — '+id;
+    document.getElementById('view-body').innerHTML=fields.map(function(f){return'<div class="vrow"><span class="vlbl">'+f[0]+'</span><span class="vval">'+f[1]+'</span></div>';}).join('');
+    document.getElementById('viewOverlay').classList.add('open');
+  });
+}
+function closeView(){document.getElementById('viewOverlay').classList.remove('open');}
+
+/* ══ EDIT ══ */
+function editRec(type,id){
+  var url=type==='doctors'?API+'/admin/doctors':type==='patients'?API+'/admin/patients':API+'/admin/lab-testers';
+  fetch(url).then(function(r){return r.json();}).then(function(data){
+    var rec=data.find(function(x){return(x.doctor_id||x.patient_id||x.lab_id)===id;});
+    if(!rec){showToast('Record not found.');return;}
+    var tm={doctors:'Doctor',patients:'Patient',lab:'Lab Tester'};
+    document.getElementById('f-type').value=tm[type];
+    document.getElementById('f-fname').value=rec.first_name||'';
+    document.getElementById('f-lname').value=rec.last_name||'';
+    document.getElementById('f-phone').value=rec.phone||'';
+    document.getElementById('f-dob').value=rec.dob?rec.dob.split('T')[0]:'';
+    document.getElementById('f-age').value=rec.age?rec.age+'y':'';
+    document.getElementById('f-gender').value=rec.gender||'Male';
+    document.getElementById('f-spec').value=rec.specialisation||rec.lab_type||'';
+    document.getElementById('f-doc').value=rec.assigned_doctor||'';
+    document.getElementById('f-editId').value=id;
+    document.getElementById('f-editType').value=type;
+    document.getElementById('mtitle').textContent='Edit Account';
+    document.getElementById('msub').textContent='Update details — password will not change';
+    document.getElementById('save-btn').textContent='✓ Save Changes';
+    updateFields();
+    document.getElementById('addOverlay').classList.add('open');
+  });
+}
+
+/* ══ DELETE ══ */
+var pendingDelete=null;
+function delRec(type,id){
+  pendingDelete={type:type,id:id};
+  document.getElementById('delmsg').textContent='This will permanently remove the account ('+id+'). Cannot be undone.';
+  document.getElementById('delOverlay').classList.add('open');
+}
+function closeDel(){document.getElementById('delOverlay').classList.remove('open');pendingDelete=null;}
+function confirmDelete(){
+  if(!pendingDelete)return;
+  var url=pendingDelete.type==='doctors'?API+'/admin/doctors/'+pendingDelete.id:pendingDelete.type==='patients'?API+'/admin/patients/'+pendingDelete.id:API+'/admin/lab-testers/'+pendingDelete.id;
+  fetch(url,{method:'DELETE'})
+  .then(function(r){return r.json();})
+  .then(function(){closeDel();loadAll();showToast('🗑 Account deleted.');})
+  .catch(function(){showToast('⚠ Delete failed.');});
+}
+
+/* ══ COPY & TOAST ══ */
+function copyText(id){var v=document.getElementById(id).textContent;navigator.clipboard.writeText(v).then(function(){showToast('📋 Copied!');});}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3200);}
+</script>
+</body>
+</html> 

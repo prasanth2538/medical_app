@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>MediMove App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{
+      --doc:#00C49A;--doc2:#00A882;
+      --pat:#FF6B6B;--pat2:#E85555;
+      --lab:#6C63FF;--lab2:#5549E0;
+      --gray:#F5F6FA;--gray2:#EEF0F6;--gray3:#C8CCDB;
+      --text:#1A1D2E;--text2:#5C6080;--text3:#9499B0;
+      --white:#FFFFFF;
+    }
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:#F0F2F8;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px 10px;}
+    .phone{width:390px;min-height:780px;background:var(--white);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.18),0 0 0 1px rgba(0,0,0,0.06);}
+    .pat-action-sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:flex-end;justify-content:center;}
+    .pat-action-sheet.open{display:flex;}
+    .status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--white);}
+    .status-time{font-size:15px;font-weight:700;color:var(--text);}
+    .screen{display:none;flex-direction:column;min-height:100%;overflow:hidden;}
+.phone{width:390px;min-height:780px;background:var(--white);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.18),0 0 0 1px rgba(0,0,0,0.06);}
+    .screen.active{display:flex;}
+
+    /* LOGIN */
+    #s-login{background:var(--white);}
+    .login-hero{height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#667EEA 0%,#764BA2 40%,#F093FB 100%);position:relative;overflow:hidden;}
+    .login-hero::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,0.08);top:-80px;right:-80px;}
+    .app-logo-wrap{position:relative;z-index:1;text-align:center;}
+    .app-logo-icon{width:72px;height:72px;background:rgba(255,255,255,0.2);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;border:1.5px solid rgba(255,255,255,0.3);}
+    .app-logo-text{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#fff;}
+    .app-logo-text span{opacity:0.7;}
+    .app-tagline{font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px;}
+    .login-body{padding:28px 24px;flex:1;}
+    .login-greeting{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);margin-bottom:6px;}
+    .login-sub{font-size:14px;color:var(--text2);margin-bottom:24px;line-height:1.5;}
+    .input-group{margin-bottom:16px;}
+    .input-label{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;display:block;}
+    .input-field{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--gray2);font-size:15px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);background:var(--gray);outline:none;transition:all 0.2s;}
+    .input-field:focus{border-color:#667EEA;background:#fff;}
+    .input-field::placeholder{color:var(--text3);}
+    .login-err{display:none;background:#FFF0F0;border:1.5px solid #FFD0D0;border-radius:10px;padding:10px 14px;font-size:13px;color:var(--pat2);margin-bottom:12px;font-weight:500;}
+    .login-btn{width:100%;padding:16px;border-radius:16px;border:none;background:linear-gradient(135deg,#667EEA,#764BA2);color:#fff;font-size:16px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(102,126,234,0.4);margin-top:4px;}
+    .login-btn:active{transform:scale(0.97);}
+    .demo-hint{background:var(--gray);border-radius:14px;padding:14px 16px;margin-top:16px;}
+    .demo-hint-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+    .demo-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--gray2);}
+    .demo-row:last-child{border-bottom:none;}
+    .demo-role{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;}
+    .demo-cred{font-size:10px;color:var(--text2);font-family:monospace;}
+
+    .bottom-nav{display:flex;align-items:center;justify-content:space-around;height:68px;background:#fff;border-top:1px solid var(--gray2);padding-bottom:8px;flex-shrink:0;}
+    .nav-tab{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:8px 12px;flex:1;}
+    .nav-tab-ico{font-size:22px;}
+    .nav-tab-lbl{font-size:10px;font-weight:600;color:var(--text3);}
+    .nav-tab.active .nav-tab-lbl{color:var(--role-color,#667EEA);font-weight:700;}
+
+    .scroll-content{display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;}
+    .scroll-content.active-tab{display:block;}
+    .scroll-content::-webkit-scrollbar{display:none;}
+    .screen-header{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between;}
+    .header-greeting{font-size:13px;color:var(--text2);font-weight:500;}
+    .header-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);}
+    .header-avatar{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex-shrink:0;}
+
+    .role-banner{margin:16px 24px;border-radius:20px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--b1),var(--b2));position:relative;overflow:hidden;}
+    .role-banner::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.1);}
+    .rb-label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:1px;}
+    .rb-id{font-family:monospace;font-size:16px;font-weight:700;color:#fff;margin-top:3px;}
+    .rb-portal{font-size:12px;color:rgba(255,255,255,0.8);margin-top:2px;}
+    .rb-icon{font-size:40px;position:relative;z-index:1;}
+
+    .sec-title{font-size:17px;font-weight:800;color:var(--text);padding:0 24px;margin-top:20px;margin-bottom:12px;}
+    .mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 24px;margin-bottom:4px;}
+    .mini-card{background:var(--gray);border-radius:18px;padding:16px;position:relative;overflow:hidden;}
+    .mini-card::before{content:attr(data-ico);position:absolute;right:12px;top:10px;font-size:28px;opacity:0.2;}
+    .mini-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;}
+    .mini-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text);}
+    .mini-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+
+    .list-card{background:#fff;border-radius:18px;margin:0 24px 12px;padding:16px;border:1.5px solid var(--gray2);cursor:pointer;display:flex;align-items:center;gap:14px;}
+    .list-card:active{transform:scale(0.98);}
+    .lc-avatar{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;}
+    .lc-main{flex:1;min-width:0;}
+    .lc-name{font-size:15px;font-weight:700;color:var(--text);}
+    .lc-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+    .lc-right{text-align:right;flex-shrink:0;}
+    .lc-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;}
+    .badge-green{background:#E6FAF5;color:#00A882;}
+    .badge-red{background:#FFF0F0;color:#E85555;}
+    .badge-amber{background:#FFF8E6;color:#D48806;}
+    .badge-blue{background:#EEF0FF;color:#5549E0;}
+    .badge-gray{background:var(--gray2);color:var(--text2);}
+
+    .report-card{background:#fff;border-radius:18px;margin:0 24px 12px;padding:16px;border:1.5px solid var(--gray2);}
+    .rc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .rc-title{font-size:15px;font-weight:700;color:var(--text);}
+    .rc-row{display:flex;justify-content:space-between;margin-top:8px;}
+    .rc-lbl{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+    .rc-val{font-size:13px;font-weight:600;color:var(--text);}
+
+    .rx-card{background:linear-gradient(135deg,#667EEA15,#764BA215);border:1.5px solid #667EEA30;border-radius:18px;margin:0 24px 12px;padding:16px;}
+    .rx-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+    .rx-ico{font-size:24px;}
+    .rx-doc{font-size:14px;font-weight:700;color:var(--text);}
+    .rx-date{font-size:11px;color:var(--text2);}
+    .rx-drug{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(102,126,234,0.15);}
+    .rx-drug:last-child{border-bottom:none;}
+    .rx-pill{width:8px;height:8px;border-radius:50%;background:#667EEA;flex-shrink:0;}
+    .rx-drug-name{font-size:14px;font-weight:600;color:var(--text);}
+    .rx-drug-dose{font-size:12px;color:var(--text2);}
+
+    .test-card{background:#fff;border-radius:18px;margin:0 24px 12px;padding:16px;border:1.5px solid var(--gray2);}
+    .tc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+    .tc-patient{font-size:15px;font-weight:700;color:var(--text);}
+    .tc-type{font-size:13px;font-weight:600;color:var(--lab2);}
+    .tc-doc{font-size:12px;color:var(--text2);margin-top:4px;}
+    .tc-actions{display:flex;gap:10px;margin-top:12px;}
+    .tc-btn{flex:1;padding:10px;border-radius:12px;border:none;font-size:13px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;}
+    .tc-btn-primary{background:var(--lab);color:#fff;}
+    .tc-btn-secondary{background:#F0EEFF;color:var(--lab2);}
+
+    .profile-hero{height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--b1),var(--b2));position:relative;overflow:hidden;}
+    .profile-hero::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.08);top:-60px;right:-60px;}
+    .profile-av{width:72px;height:72px;border-radius:22px;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;border:3px solid rgba(255,255,255,0.4);margin-bottom:10px;}
+    .profile-name{font-size:18px;font-weight:800;color:#fff;font-family:'Syne',sans-serif;}
+    .profile-role-tag{font-size:12px;color:rgba(255,255,255,0.75);margin-top:3px;}
+    .profile-section{padding:16px 24px 0;}
+    .profile-section-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+    .profile-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--gray2);}
+    .profile-item:last-child{border-bottom:none;}
+    .pi-ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .pi-label{font-size:13px;color:var(--text2);}
+    .pi-val{font-size:15px;font-weight:700;color:var(--text);}
+    .logout-btn{margin:20px 24px;padding:16px;border-radius:16px;border:none;background:#FFF0F0;color:var(--pat2);font-size:15px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;width:calc(100% - 48px);}
+    .loading-msg{text-align:center;padding:30px;color:var(--text3);font-size:14px;}
+    .empty-msg{text-align:center;padding:30px;color:var(--text3);font-size:14px;}
+    .dp-tabs{display:flex;gap:8px;padding:16px 24px 0;}
+    .dp-tab{flex:1;padding:9px 6px;border-radius:12px;border:2px solid var(--gray2);background:transparent;font-size:12px;font-weight:700;color:var(--text3);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;text-align:center;transition:all 0.15s;}
+    .dp-tab.active{background:#E6FAF5;border-color:#00C49A;color:#00A882;}
+    .dp-panel{display:none;}.dp-panel.active{display:block;}
+    .dp-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 24px 0;}
+    .dp-stat{background:var(--gray);border-radius:16px;padding:14px;text-align:center;}
+    .dp-stat-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);}
+    .dp-stat-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-top:4px;}
+    .pw-bar-wrap{height:4px;background:var(--gray2);border-radius:4px;margin-top:8px;overflow:hidden;}
+    .pw-bar-fill{height:100%;border-radius:4px;transition:width 0.3s,background 0.3s;}
+    .pw-bar-lbl{font-size:11px;margin-top:4px;}
+    .pas-box{background:#fff;border-radius:28px 28px 0 0;width:100%;max-width:390px;padding:20px 24px 32px;animation:slideUp .25s ease both;}
+    .pas-patient{font-size:13px;font-weight:700;color:var(--doc2);margin-bottom:16px;}
+    .pas-btn{width:100%;padding:15px;border-radius:16px;border:none;font-size:15px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px;}
+    .pas-btn-rx{background:linear-gradient(135deg,#00C49A,#00A882);color:#fff;}
+    .pas-btn-lab{background:linear-gradient(135deg,#6C63FF,#5549E0);color:#fff;}
+    .pas-btn-cancel{background:var(--gray2);color:var(--text2);}
+    .lab-suggest-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+    .lab-suggest-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:2px solid var(--gray2);background:#fff;cursor:pointer;transition:all 0.15s;}
+    .lab-suggest-item.selected{border-color:#6C63FF;background:#F0EEFF;}
+    .lab-suggest-item:active{transform:scale(0.98);}
+    .lsi-av{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6C63FF,#5549E0);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;}
+    .lsi-name{font-size:14px;font-weight:700;color:var(--text);}
+    .lsi-type{font-size:12px;color:var(--text2);}
+    .lsi-id{font-size:10px;font-family:monospace;color:var(--lab2);background:#F0EEFF;padding:2px 7px;border-radius:6px;margin-left:auto;flex-shrink:0;}
+    .lsi-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;transition:all 0.15s;}
+    .lab-suggest-item.selected .lsi-check{background:#6C63FF;border-color:#6C63FF;color:#fff;}
+
+    @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <div class="status-time" id="clock">9:41</div>
+    <div style="font-size:13px;color:var(--text)">📶 🔋</div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="s-login" class="screen active">
+    <div class="login-hero">
+      <div class="app-logo-wrap">
+        <div class="app-logo-icon">🏥</div>
+        <div class="app-logo-text">Medi<span>Move</span></div>
+        <div class="app-tagline">Your hospital, in your pocket</div>
+      </div>
+    </div>
+    <div class="login-body">
+      <div class="login-greeting">Welcome back!</div>
+      <div class="login-sub">Login with the ID and password given by your hospital admin.</div>
+      <div class="input-group"><label class="input-label">User ID</label><input class="input-field" id="login-id" placeholder="e.g. DOC-2026-00001"/></div>
+      <div class="input-group"><label class="input-label">Password</label><input class="input-field" id="login-pw" type="password" placeholder="Enter your password"/></div>
+      <div class="login-err" id="login-err">⚠ Incorrect ID or password.</div>
+      <button class="login-btn" onclick="doLogin()">Sign In →</button>
+      <div class="demo-hint">
+        <div class="demo-hint-title">Demo — create accounts via Admin first, then login here</div>
+        <div class="demo-row"><span class="demo-role" style="background:#E6FAF5;color:#00A882;">Doctor</span><span class="demo-cred">DOC-2026-00001 / generated pw</span></div>
+        <div class="demo-row"><span class="demo-role" style="background:#FFF0F0;color:#E85555;">Patient</span><span class="demo-cred">PAT-2026-00001 / generated pw</span></div>
+        <div class="demo-row"><span class="demo-role" style="background:#F0EEFF;color:#5549E0;">Lab</span><span class="demo-cred">LAB-2026-00001 / generated pw</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTOR SCREENS -->
+  <div id="s-doctor" class="screen">
+    <div id="doc-home" class="scroll-content">
+      <div class="screen-header">
+        <div><div class="header-greeting">Good morning,</div><div class="header-name" id="doc-name">Doctor</div></div>
+        <div class="header-avatar" style="background:linear-gradient(135deg,#00C49A,#00A882)" id="doc-av">DR</div>
+      </div>
+      <div class="role-banner" style="--b1:#00C49A;--b2:#00A882;">
+        <div><div class="rb-label">Doctor ID</div><div class="rb-id" id="doc-id-banner">—</div><div class="rb-portal">Web Dashboard also available</div></div>
+        <div class="rb-icon">🩺</div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini-card" data-ico="🛏"><div class="mini-lbl">My Patients</div><div class="mini-val" id="doc-pat-count">—</div><div class="mini-sub">Assigned</div></div>
+        <div class="mini-card" data-ico="💊"><div class="mini-lbl">Prescriptions</div><div class="mini-val" id="doc-rx-count">—</div><div class="mini-sub">Written</div></div>
+      </div>
+      <div class="sec-title">My Patients</div>
+      <div id="doc-patients-list"><div class="loading-msg">Loading patients…</div></div>
+      <div style="height:20px"></div>
+    </div>
+    <div id="doc-rx" class="scroll-content" style="display:none">
+      <div class="screen-header">
+        <div><div class="header-greeting">Manage</div><div class="header-name">Prescriptions</div></div>
+      </div>
+      <div style="display:flex;gap:8px;padding:16px 24px 0;">
+        <button id="rx-tab-patients" style="flex:1;padding:10px;border-radius:12px;border:2px solid #00C49A;background:#E6FAF5;color:#00A882;font-size:13px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;" onclick="rxView('patients')">My Patients</button>
+        <button id="rx-tab-history" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--gray2);background:transparent;color:var(--text3);font-size:13px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;" onclick="rxView('history')">Rx History</button>
+      </div>
+      <div id="rx-view-patients">
+        <div class="sec-title">Select Patient to Prescribe</div>
+        <div id="doc-rx-list"><div class="loading-msg">Loading patients…</div></div>
+      </div>
+      <div id="rx-view-history" style="display:none">
+        <div class="sec-title">All Prescriptions Given</div>
+        <div id="doc-rx-history-list"><div class="loading-msg">Loading…</div></div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+    <div id="doc-reports" class="scroll-content" style="display:none">
+      <div class="screen-header"><div><div class="header-greeting">Review</div><div class="header-name">Lab Reports</div></div></div>
+      <div class="sec-title">All Reports</div>
+      <div id="doc-reports-list"><div class="loading-msg">Loading reports…</div></div>
+      <div style="height:20px"></div>
+    </div>
+    <div id="doc-profile" class="scroll-content" style="display:none">
+      <div class="profile-hero" style="--b1:#00C49A;--b2:#00A882;">
+        <div style="position:relative;z-index:1;text-align:center">
+          <div class="profile-av" id="doc-profile-av">DR</div>
+          <div class="profile-name" id="doc-profile-name">Doctor</div>
+          <div class="profile-role-tag" id="doc-profile-spec">Specialist</div>
+        </div>
+      </div>
+      <div class="dp-tabs">
+        <button class="dp-tab active" onclick="dpTab(this,'info')">👤 Info</button>
+        <button class="dp-tab" onclick="dpTab(this,'stats')">📊 Stats</button>
+        <button class="dp-tab" onclick="dpTab(this,'password')">🔐 Password</button>
+      </div>
+
+      <!-- INFO TAB -->
+      <div class="dp-panel active" id="dp-panel-info">
+        <div class="profile-section">
+          <div class="profile-section-title">Account Info</div>
+          <div class="profile-item"><div class="pi-ico" style="background:#E6FAF5">🪪</div><div><div class="pi-label">Doctor ID</div><div class="pi-val" id="doc-profile-id">—</div></div></div>
+          <div class="profile-item"><div class="pi-ico" style="background:#E6FAF5">🏥</div><div><div class="pi-label">Specialisation</div><div class="pi-val" id="doc-profile-spec2">—</div></div></div>
+          <div class="profile-item"><div class="pi-ico" style="background:#E6FAF5">🏬</div><div><div class="pi-label">Department</div><div class="pi-val" id="doc-profile-dept">—</div></div></div>
+          <div class="profile-item"><div class="pi-ico" style="background:#E6FAF5">📱</div><div><div class="pi-label">Phone</div><div class="pi-val" id="doc-profile-phone">—</div></div></div>
+          <div class="profile-item"><div class="pi-ico" style="background:#E6FAF5">⚧</div><div><div class="pi-label">Gender</div><div class="pi-val" id="doc-profile-gender">—</div></div></div>
+          <div class="profile-item"><div class="pi-ico" style="background:#E6FAF5">🎂</div><div><div class="pi-label">Date of Birth</div><div class="pi-val" id="doc-profile-dob">—</div></div></div>
+          <div class="profile-item"><div class="pi-ico" style="background:#E6FAF5">✅</div><div><div class="pi-label">Status</div><div class="pi-val" id="doc-profile-status">Active</div></div></div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+        <div style="height:20px"></div>
+      </div>
+
+      <!-- STATS TAB -->
+      <div class="dp-panel" id="dp-panel-stats">
+        <div class="dp-stat-row">
+          <div class="dp-stat"><div class="dp-stat-val" id="dp-stat-patients">—</div><div class="dp-stat-lbl">My Patients</div></div>
+          <div class="dp-stat"><div class="dp-stat-val" id="dp-stat-rx">—</div><div class="dp-stat-lbl">Prescriptions</div></div>
+          <div class="dp-stat"><div class="dp-stat-val" id="dp-stat-reports">—</div><div class="dp-stat-lbl">Lab Reports</div></div>
+          <div class="dp-stat"><div class="dp-stat-val" id="dp-stat-pending">—</div><div class="dp-stat-lbl">Pending Tests</div></div>
+        </div>
+        <div class="profile-section" style="margin-top:8px;">
+          <div class="profile-section-title">Recent Activity</div>
+          <div id="dp-activity"><div class="empty-msg">No activity yet.</div></div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+
+      <!-- PASSWORD TAB -->
+      <div class="dp-panel" id="dp-panel-password">
+        <div class="profile-section">
+          <div style="background:#FFF8E6;border:1.5px solid #FFE082;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#D48806;line-height:1.6;">⚠ You will be logged out after changing your password.</div>
+          <div class="profile-section-title">Change Password</div>
+          <div style="margin-bottom:14px;"><label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;display:block;margin-bottom:6px;">Current Password</label><input class="input-field" type="password" id="dp-cur-pw" placeholder="Enter current password" style="background:var(--gray);border:2px solid var(--gray2);"/></div>
+          <div style="margin-bottom:6px;"><label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;display:block;margin-bottom:6px;">New Password</label><input class="input-field" type="password" id="dp-new-pw" placeholder="Min 8 characters" style="background:var(--gray);border:2px solid var(--gray2);" oninput="dpPwStrength(this.value)"/><div class="pw-bar-wrap"><div class="pw-bar-fill" id="dp-pw-bar" style="width:0%;background:#FF6B6B;"></div></div><div class="pw-bar-lbl" id="dp-pw-lbl" style="color:var(--text3);"></div></div>
+          <div style="margin-bottom:20px;"><label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;display:block;margin-bottom:6px;">Confirm Password</label><input class="input-field" type="password" id="dp-conf-pw" placeholder="Re-enter new password" style="background:var(--gray);border:2px solid var(--gray2);"/></div>
+          <button onclick="docChangePassword()" style="width:100%;padding:15px;border-radius:16px;border:none;background:linear-gradient(135deg,#00C49A,#00A882);color:#fff;font-size:15px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;">🔐 Update Password</button>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav" style="--role-color:var(--doc)">
+      <div class="nav-tab active" onclick="switchTab('doc','home',this)"><div class="nav-tab-ico">🏠</div><div class="nav-tab-lbl">Home</div></div>
+      <div class="nav-tab" onclick="switchTab('doc','rx',this)"><div class="nav-tab-ico">💊</div><div class="nav-tab-lbl">Prescriptions</div></div>
+      <div class="nav-tab" onclick="switchTab('doc','reports',this)"><div class="nav-tab-ico">📋</div><div class="nav-tab-lbl">Reports</div></div>
+      <div class="nav-tab" onclick="switchTab('doc','profile',this)"><div class="nav-tab-ico">👤</div><div class="nav-tab-lbl">Profile</div></div>
+    </div>
+  </div>
+
+  <!-- PATIENT SCREENS -->
+  <div id="s-patient" class="screen">
+    <div id="pat-home" class="scroll-content">
+      <div class="screen-header">
+        <div><div class="header-greeting">Hello,</div><div class="header-name" id="pat-name">Patient</div></div>
+        <div class="header-avatar" style="background:linear-gradient(135deg,#FF6B6B,#E85555)" id="pat-av">PT</div>
+      </div>
+      <div class="role-banner" style="--b1:#FF6B6B;--b2:#E85555;">
+        <div><div class="rb-label">Patient ID</div><div class="rb-id" id="pat-id-banner">—</div><div class="rb-portal" id="pat-ward-banner">Loading…</div></div>
+        <div class="rb-icon">🛏</div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini-card" data-ico="📋"><div class="mini-lbl">My Reports</div><div class="mini-val" id="pat-rep-count">—</div><div class="mini-sub">Uploaded</div></div>
+        <div class="mini-card" data-ico="💊"><div class="mini-lbl">Prescriptions</div><div class="mini-val" id="pat-rx-count">—</div><div class="mini-sub">Active</div></div>
+      </div>
+      <div class="sec-title">My Prescriptions</div>
+      <div id="pat-rx-list"><div class="loading-msg">Loading…</div></div>
+      <div class="sec-title">My Reports</div>
+      <div id="pat-reports-list"><div class="loading-msg">Loading…</div></div>
+      <div style="height:20px"></div>
+    </div>
+    <div id="pat-reports" class="scroll-content" style="display:none">
+      <div class="screen-header"><div><div class="header-greeting">Your</div><div class="header-name">Lab Reports</div></div></div>
+      <div class="sec-title">All Reports</div>
+      <div id="pat-all-reports"><div class="loading-msg">Loading…</div></div>
+      <div style="height:20px"></div>
+    </div>
+    <div id="pat-profile" class="scroll-content" style="display:none">
+      <div class="profile-hero" style="--b1:#FF6B6B;--b2:#E85555;">
+        <div style="position:relative;z-index:1;text-align:center">
+          <div class="profile-av" id="pat-profile-av">PT</div>
+          <div class="profile-name" id="pat-profile-name">Patient</div>
+          <div class="profile-role-tag">Patient</div>
+        </div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">My Info</div>
+        <div class="profile-item"><div class="pi-ico" style="background:#FFF0F0">🪪</div><div><div class="pi-label">Patient ID</div><div class="pi-val" id="pat-profile-id">—</div></div></div>
+        <div class="profile-item"><div class="pi-ico" style="background:#FFF0F0">🛏</div><div><div class="pi-label">Ward / Bed</div><div class="pi-val" id="pat-profile-ward">—</div></div></div>
+        <div class="profile-item"><div class="pi-ico" style="background:#FFF0F0">🩺</div><div><div class="pi-label">My Doctor</div><div class="pi-val" id="pat-profile-doc">—</div></div></div>
+        <div class="profile-item"><div class="pi-ico" style="background:#FFF0F0">📱</div><div><div class="pi-label">Phone</div><div class="pi-val" id="pat-profile-phone">—</div></div></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+      <div style="height:20px"></div>
+    </div>
+    <div class="bottom-nav" style="--role-color:var(--pat)">
+      <div class="nav-tab active" onclick="switchTab('pat','home',this)"><div class="nav-tab-ico">🏠</div><div class="nav-tab-lbl">Home</div></div>
+      <div class="nav-tab" onclick="switchTab('pat','reports',this)"><div class="nav-tab-ico">📋</div><div class="nav-tab-lbl">Reports</div></div>
+      <div class="nav-tab" onclick="switchTab('pat','profile',this)"><div class="nav-tab-ico">👤</div><div class="nav-tab-lbl">Profile</div></div>
+    </div>
+  </div>
+
+  <!-- LAB SCREENS -->
+  <div id="s-lab" class="screen">
+    <div id="lab-home" class="scroll-content">
+      <div class="screen-header">
+        <div><div class="header-greeting">Welcome,</div><div class="header-name" id="lab-name">Lab Tester</div></div>
+        <div class="header-avatar" style="background:linear-gradient(135deg,#6C63FF,#5549E0)" id="lab-av">LB</div>
+      </div>
+      <div class="role-banner" style="--b1:#6C63FF;--b2:#5549E0;">
+        <div><div class="rb-label">Lab ID</div><div class="rb-id" id="lab-id-banner">—</div><div class="rb-portal" id="lab-type-banner">Lab Tester</div></div>
+        <div class="rb-icon">🔬</div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini-card" data-ico="⏳"><div class="mini-lbl">Pending</div><div class="mini-val" id="lab-pending-count">—</div><div class="mini-sub">Tests to process</div></div>
+        <div class="mini-card" data-ico="✅"><div class="mini-lbl">Completed</div><div class="mini-val" id="lab-done-count">—</div><div class="mini-sub">This month</div></div>
+      </div>
+      <div class="sec-title">Pending Test Orders</div>
+      <div id="lab-pending-list"><div class="loading-msg">Loading…</div></div>
+      <div style="height:20px"></div>
+    </div>
+    <div id="lab-upload" class="scroll-content" style="display:none">
+      <div class="screen-header"><div><div class="header-greeting">Upload</div><div class="header-name">Test Results</div></div></div>
+      <div style="height:16px"></div>
+      <div style="margin:0 24px 12px;border:2px dashed var(--lab);border-radius:18px;padding:24px;text-align:center;background:#F0EEFF;cursor:pointer;">
+        <div style="font-size:36px;margin-bottom:8px;">📄</div>
+        <div style="font-size:14px;font-weight:700;color:var(--lab2);">Tap to upload report</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px;">PDF, JPG or PNG</div>
+      </div>
+      <div style="padding:0 24px">
+        <div class="input-group" style="margin-top:16px"><label class="input-label">Patient ID</label><input class="input-field" id="upload-patient-id" placeholder="e.g. PAT-2026-00001" style="background:var(--gray);border:2px solid var(--gray2);"/></div>
+        <div class="input-group"><label class="input-label">Test Type</label><input class="input-field" id="upload-test-type" placeholder="e.g. Blood CBC" style="background:var(--gray);border:2px solid var(--gray2);"/></div>
+        <div class="input-group"><label class="input-label">Notes</label><input class="input-field" id="upload-notes" placeholder="Any observations…" style="background:var(--gray);border:2px solid var(--gray2);"/></div>
+        <button onclick="submitReport()" style="width:100%;padding:16px;border-radius:16px;border:none;background:linear-gradient(135deg,#6C63FF,#5549E0);color:#fff;font-size:16px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(108,99,255,0.35);">Submit Result →</button>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+    <div id="lab-profile" class="scroll-content" style="display:none">
+      <div class="profile-hero" style="--b1:#6C63FF;--b2:#5549E0;">
+        <div style="position:relative;z-index:1;text-align:center">
+          <div class="profile-av" id="lab-profile-av">LB</div>
+          <div class="profile-name" id="lab-profile-name">Lab Tester</div>
+          <div class="profile-role-tag" id="lab-profile-type">Lab Tester</div>
+        </div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-title">My Info</div>
+        <div class="profile-item"><div class="pi-ico" style="background:#F0EEFF">🪪</div><div><div class="pi-label">Lab ID</div><div class="pi-val" id="lab-profile-id">—</div></div></div>
+        <div class="profile-item"><div class="pi-ico" style="background:#F0EEFF">🔬</div><div><div class="pi-label">Lab Type</div><div class="pi-val" id="lab-profile-type2">—</div></div></div>
+        <div class="profile-item"><div class="pi-ico" style="background:#F0EEFF">📱</div><div><div class="pi-label">Phone</div><div class="pi-val" id="lab-profile-phone">—</div></div></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+      <div style="height:20px"></div>
+    </div>
+    <div class="bottom-nav" style="--role-color:var(--lab)">
+      <div class="nav-tab active" onclick="switchTab('lab','home',this)"><div class="nav-tab-ico">🏠</div><div class="nav-tab-lbl">Home</div></div>
+      <div class="nav-tab" onclick="switchTab('lab','upload',this)"><div class="nav-tab-ico">📤</div><div class="nav-tab-lbl">Upload</div></div>
+      <div class="nav-tab" onclick="switchTab('lab','profile',this)"><div class="nav-tab-ico">👤</div><div class="nav-tab-lbl">Profile</div></div>
+    </div>
+  </div><!-- end .phone -->
+
+  <!-- ALL MODALS OUTSIDE .phone so they are never clipped by overflow:hidden -->
+
+  <!-- PATIENT ACTION SHEET -->
+  <div class="pat-action-sheet" id="pat-action-sheet">
+    <div class="pas-box">
+      <div style="width:40px;height:4px;background:var(--gray2);border-radius:4px;margin:0 auto 16px;"></div>
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px;" id="pas-name">Patient</div>
+      <div class="pas-patient" id="pas-id">—</div>
+      <button class="pas-btn pas-btn-rx" onclick="openWriteRxFromSheet()">💊 Write Prescription</button>
+      <button class="pas-btn pas-btn-lab" onclick="openAssignLabFromSheet()">🔬 Assign Lab Test</button>
+      <button class="pas-btn pas-btn-cancel" onclick="closePasSheet()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ASSIGN LAB MODAL -->
+  <div id="assign-lab-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:910;align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;border-radius:28px 28px 0 0;width:100%;max-width:390px;max-height:88vh;overflow-y:auto;padding:24px 24px 32px;animation:slideUp .25s ease both;">
+      <div style="width:40px;height:4px;background:var(--gray2);border-radius:4px;margin:0 auto 16px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--text);">Assign Lab Test</div>
+        <button onclick="closeAssignLab()" style="background:var(--gray2);border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--lab2);font-weight:600;margin-bottom:16px;" id="al-patient-name">—</div>
+      <div class="input-group"><label class="input-label">Test Type</label>
+        <input class="input-field" id="al-test-type" placeholder="e.g. Blood CBC, Urine Analysis" style="background:var(--gray);border:2px solid var(--gray2);"/>
+      </div>
+      <div class="input-group"><label class="input-label">Notes (optional)</label>
+        <input class="input-field" id="al-notes" placeholder="Any special instructions…" style="background:var(--gray);border:2px solid var(--gray2);"/>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Select Lab Tester</label>
+        <input class="input-field" id="al-search" placeholder="Search by name or lab type…" style="background:var(--gray);border:2px solid var(--gray2);margin-bottom:10px;" oninput="filterLabSuggest(this.value)"/>
+        <div class="lab-suggest-list" id="al-lab-cards"><div class="loading-msg" style="padding:16px 0;">Loading lab testers…</div></div>
+      </div>
+      <input type="hidden" id="al-lab-id-selected"/>
+      <button onclick="submitLabAssign()" style="width:100%;padding:15px;border-radius:16px;border:none;background:linear-gradient(135deg,#6C63FF,#5549E0);color:#fff;font-size:15px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;margin-top:8px;">Assign Lab Test →</button>
+    </div>
+  </div>
+
+  <!-- WRITE PRESCRIPTION MODAL -->
+  <div id="write-rx-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:910;align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;border-radius:28px 28px 0 0;width:100%;max-width:390px;padding:24px 24px 32px;animation:slideUp .25s ease both;">
+      <div style="width:40px;height:4px;background:var(--gray2);border-radius:4px;margin:0 auto 16px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--text);">Write Prescription</div>
+        <button onclick="closeWriteRx()" style="background:var(--gray2);border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--doc2);font-weight:600;margin-bottom:16px;" id="rx-patient-name">—</div>
+      <div class="input-group"><label class="input-label">Medicine Name</label>
+        <input class="input-field" id="rx-medicine" placeholder="e.g. Paracetamol 500mg" style="background:var(--gray);border:2px solid var(--gray2);"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="input-group"><label class="input-label">Dosage</label>
+          <input class="input-field" id="rx-dosage" placeholder="e.g. 1-0-1" style="background:var(--gray);border:2px solid var(--gray2);"/>
+        </div>
+        <div class="input-group"><label class="input-label">Duration</label>
+          <input class="input-field" id="rx-duration" placeholder="e.g. 5 days" style="background:var(--gray);border:2px solid var(--gray2);"/>
+        </div>
+      </div>
+      <div class="input-group"><label class="input-label">Notes (optional)</label>
+        <input class="input-field" id="rx-notes" placeholder="After meals, avoid dairy…" style="background:var(--gray);border:2px solid var(--gray2);"/>
+      </div>
+      <button onclick="submitRx()" style="width:100%;padding:15px;border-radius:16px;border:none;background:linear-gradient(135deg,#00C49A,#00A882);color:#fff;font-size:15px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;margin-top:4px;">Save Prescription →</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="app-toast" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1A1D2E;color:#fff;padding:12px 20px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;pointer-events:none;"></div>
+
+  <script>
+    var isAndroid = window.location.protocol === 'file:';
+    var API = isAndroid
+      ? 'http://10.0.2.2:5000/api'    // Android emulator
+      : 'http://localhost:5000/api';
+      var currentUser = null;
+
+      /* ── CLOCK ── */
+      function updateClock(){var now=new Date();var h=now.getHours(),m=now.getMinutes();var ap=h>=12?'PM':'AM';h=h%12||12;document.getElementById('clock').textContent=h+':'+(m<10?'0':'')+m+' '+ap;}
+      updateClock();setInterval(updateClock,30000);
+
+      /* ── LOGIN ── */
+      function doLogin(){
+        var id=document.getElementById('login-id').value.trim();
+        var pw=document.getElementById('login-pw').value.trim();
+        var err=document.getElementById('login-err');
+        if(!id||!pw){err.style.display='block';err.textContent='⚠ Please enter ID and password.';return;}
+        fetch(API+'/auth/login',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({user_id:id,password:pw})
+        })
+        .then(function(r){return r.json();})
+        .then(function(data){
+          if(data.token && data.role!=='admin'){
+            currentUser=data.user;currentUser.role=data.role;currentUser.token=data.token;
+            err.style.display='none';
+            loadUserDashboard(data.role,data.user,id);
+          } else if(data.role==='admin'){
+            err.style.display='block';err.textContent='⚠ Admins use the web portal, not this app.';
+          } else {
+            err.style.display='block';err.textContent='⚠ '+(data.message||'Invalid credentials.');
+            setTimeout(function(){err.style.display='none';},3000);
+          }
+        })
+        .catch(function(){
+          err.style.display='block';
+          err.textContent='⚠ Cannot connect to server. Make sure backend is running on port 5000.';
+          setTimeout(function(){err.style.display='none';},4000);
+        });
+      }
+      document.addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+
+      function doLogout(){currentUser=null;showScreen('s-login');document.getElementById('login-id').value='';document.getElementById('login-pw').value='';}
+
+      /* showScreen — reveals the role screen and resets to home tab */
+     function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){
+    s.classList.remove('active');
+  });
+  var scr = document.getElementById(id);
+  if(!scr) return;
+  scr.classList.add('active');
+  var role = id === 's-doctor' ? 'doc' : id === 's-patient' ? 'pat' : id === 's-lab' ? 'lab' : null;
+  if(!role) return;
+  /* hide all panels, show home */
+  scr.querySelectorAll('.scroll-content').forEach(function(c){
+    c.style.display = 'none';
+  });
+  var home = document.getElementById(role + '-home');
+  if(home) home.style.display = 'block';
+  /* reset bottom nav highlight */
+  var nav = scr.querySelector('.bottom-nav');
+  if(nav){
+    nav.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+    var first = nav.querySelector('.nav-tab');
+    if(first) first.classList.add('active');
+  }
+}
+
+function switchTab(role, tab, el){
+  /* update bottom nav highlight */
+  var nav = document.querySelector('#s-' + role + ' .bottom-nav');
+  if(nav) nav.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  /* hide all panels in this screen */
+  var screen = document.getElementById('s-' + role);
+  if(!screen) return;
+  screen.querySelectorAll('.scroll-content').forEach(function(c){
+    c.style.display = 'none';
+  });
+  /* show the tapped panel */
+  var target = document.getElementById(role + '-' + tab);
+  if(target) target.style.display = 'block';
+  /* when doctor opens profile, reset inner tabs to Info */
+  if(tab === 'profile' && role === 'doc'){
+    document.querySelectorAll('.dp-tab').forEach(function(t){ t.classList.remove('active'); });
+    document.querySelectorAll('.dp-panel').forEach(function(p){ p.classList.remove('active'); });
+    var firstDpTab = document.querySelector('.dp-tab');
+    if(firstDpTab) firstDpTab.classList.add('active');
+    var infoPanel = document.getElementById('dp-panel-info');
+    if(infoPanel) infoPanel.classList.add('active');
+  }
+}
+
+      function ini(u){return((u.first_name||'?')[0]+((u.last_name||'?')[0]||'')).toUpperCase();}
+
+      /* ── LOAD DASHBOARD BY ROLE ── */
+      function loadUserDashboard(role,user,userId){
+        if(role==='doctor'){
+          var name='Dr. '+user.first_name+' '+user.last_name;
+          var av=ini(user);
+          document.getElementById('doc-name').textContent=name;
+          document.getElementById('doc-av').textContent=av;
+          document.getElementById('doc-id-banner').textContent=userId;
+         document.getElementById('doc-profile-av').textContent=av;
+          document.getElementById('doc-profile-name').textContent=name;
+          document.getElementById('doc-profile-spec').textContent=user.specialisation||'Doctor';
+          document.getElementById('doc-profile-id').textContent=userId;
+          document.getElementById('doc-profile-spec2').textContent=user.specialisation||'—';
+          document.getElementById('doc-profile-dept').textContent=user.department||'—';
+          document.getElementById('doc-profile-phone').textContent=user.phone||'—';
+          document.getElementById('doc-profile-gender').textContent=user.gender||'—';
+          document.getElementById('doc-profile-dob').textContent=user.dob?new Date(user.dob).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'—';
+          document.getElementById('doc-profile-status').textContent=user.status||'Active';
+          showScreen('s-doctor');
+          loadDoctorData(userId);
+        } else if(role==='patient'){
+          var name2=user.first_name+' '+user.last_name;
+          var av2=ini(user);
+          document.getElementById('pat-name').textContent=name2;
+          document.getElementById('pat-av').textContent=av2;
+          document.getElementById('pat-id-banner').textContent=userId;
+          document.getElementById('pat-profile-av').textContent=av2;
+          document.getElementById('pat-profile-name').textContent=name2;
+          document.getElementById('pat-profile-id').textContent=userId;
+          showScreen('s-patient');
+          loadPatientData(userId);
+        } else {
+          var name3=user.first_name+' '+user.last_name;
+          var av3=ini(user);
+          document.getElementById('lab-name').textContent=name3;
+          document.getElementById('lab-av').textContent=av3;
+          document.getElementById('lab-id-banner').textContent=userId;
+          document.getElementById('lab-profile-av').textContent=av3;
+          document.getElementById('lab-profile-name').textContent=name3;
+          document.getElementById('lab-profile-id').textContent=userId;
+          showScreen('s-lab');
+          loadLabData(userId);
+        }
+      }
+  /* ── DOCTOR PROFILE TABS ── */
+      function dpTab(el,panel){
+        document.querySelectorAll('.dp-tab').forEach(function(t){t.classList.remove('active');});
+        document.querySelectorAll('.dp-panel').forEach(function(p){p.classList.remove('active');});
+        el.classList.add('active');
+        document.getElementById('dp-panel-'+panel).classList.add('active');
+        if(panel==='stats') loadDpStats();
+      }
+      function loadDpStats(){
+        var docId=document.getElementById('doc-id-banner').textContent;
+        fetch(API+'/admin/patients').then(function(r){return r.json();}).then(function(data){
+          var mine=data.filter(function(p){
+            var ad=(p.assigned_doctor||'').toLowerCase();
+            return ad.indexOf(docId.toLowerCase())>-1||ad.indexOf(('Dr. '+(currentUser.first_name||'')+' '+(currentUser.last_name||'')).toLowerCase())>-1;
+          });
+          document.getElementById('dp-stat-patients').textContent=mine.length;
+        });
+        fetch(API+'/admin/reports').then(function(r){return r.json();}).then(function(data){
+          var myRep=data.filter(function(r){return r.doctor_id===docId;});
+          var pending=myRep.filter(function(r){return r.status==='Pending';});
+          document.getElementById('dp-stat-reports').textContent=myRep.length;
+          document.getElementById('dp-stat-pending').textContent=pending.length;
+          var act=document.getElementById('dp-activity');
+          if(!myRep.length){act.innerHTML='<div class="empty-msg">No lab reports yet.</div>';return;}
+          act.innerHTML=myRep.slice(-4).reverse().map(function(r){
+            var badge=r.status==='Completed'?'badge-green':r.status==='Pending'?'badge-amber':'badge-red';
+            return '<div class="profile-item"><div class="pi-ico" style="background:#EEF0FF">🧪</div><div><div class="pi-label">'+r.patient_id+'</div><div class="pi-val" style="font-size:13px;">'+r.report_type+'</div></div><span class="lc-badge '+badge+'" style="margin-left:auto;flex-shrink:0;">'+r.status+'</span></div>';
+          }).join('');
+        });
+        fetch(API+'/admin/prescriptions').then(function(r){return r.json();}).then(function(data){
+          var mine=data.filter(function(rx){return rx.doctor_id===docId;});
+          document.getElementById('dp-stat-rx').textContent=mine.length;
+        }).catch(function(){document.getElementById('dp-stat-rx').textContent='—';});
+      }
+      function dpPwStrength(pw){
+        var bar=document.getElementById('dp-pw-bar');
+        var lbl=document.getElementById('dp-pw-lbl');
+        if(!pw){bar.style.width='0%';lbl.textContent='';return;}
+        var s=0;
+        if(pw.length>=8)s++;if(pw.length>=12)s++;
+        if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;
+        var lvl=[['0%','#FF6B6B',''],['20%','#FF6B6B','Weak'],['40%','#FFB800','Fair'],['65%','#FFB800','Good'],['85%','#00C49A','Strong'],['100%','#00A882','Very Strong']];
+        var l=lvl[Math.min(s,5)];bar.style.width=l[0];bar.style.background=l[1];lbl.textContent=l[2];lbl.style.color=l[1];
+      }
+      function docChangePassword(){
+        var cur=document.getElementById('dp-cur-pw').value;
+        var nw=document.getElementById('dp-new-pw').value;
+        var conf=document.getElementById('dp-conf-pw').value;
+        if(!cur){showAppToast('⚠ Enter current password.');return;}
+        if(nw.length<8){showAppToast('⚠ New password needs 8+ characters.');return;}
+        if(nw!==conf){showAppToast('⚠ Passwords do not match.');return;}
+        var docId=document.getElementById('doc-id-banner').textContent;
+        fetch(API+'/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({user_id:docId,current_password:cur,new_password:nw})
+        }).then(function(r){return r.json();})
+        .then(function(data){
+          if(data.success||data.message==='Password updated'){
+            showAppToast('✅ Password updated! Logging out…');
+            setTimeout(doLogout,1800);
+          } else {showAppToast('⚠ '+(data.message||'Current password incorrect.'));}
+        }).catch(function(){showAppToast('⚠ Server not reachable.');});
+      }
+
+      /* ── RX VIEW TOGGLE ── */
+      function rxView(v){
+        document.getElementById('rx-view-patients').style.display=v==='patients'?'block':'none';
+        document.getElementById('rx-view-history').style.display=v==='history'?'block':'none';
+        var tp=document.getElementById('rx-tab-patients');
+        var th=document.getElementById('rx-tab-history');
+        if(v==='patients'){tp.style.background='#E6FAF5';tp.style.borderColor='#00C49A';tp.style.color='#00A882';th.style.background='transparent';th.style.borderColor='var(--gray2)';th.style.color='var(--text3)';}
+        else{th.style.background='#E6FAF5';th.style.borderColor='#00C49A';th.style.color='#00A882';tp.style.background='transparent';tp.style.borderColor='var(--gray2)';tp.style.color='var(--text3)';loadRxHistory();}
+      }
+      function loadRxHistory(){
+        var docId=document.getElementById('doc-id-banner').textContent;
+        var list=document.getElementById('doc-rx-history-list');
+        list.innerHTML='<div class="loading-msg">Loading…</div>';
+        fetch(API+'/admin/prescriptions')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var mine=data.filter(function(rx){return rx.doctor_id===docId;});
+          if(!mine.length){list.innerHTML='<div class="empty-msg">No prescriptions given yet.</div>';return;}
+          list.innerHTML='';
+          mine.slice().reverse().forEach(function(rx){
+            var div=document.createElement('div');div.className='rx-card';
+            div.innerHTML='<div class="rx-header"><div class="rx-ico">💊</div>'
+              +'<div style="flex:1"><div class="rx-doc">'+rx.medicine_name+'</div>'
+              +'<div class="rx-date">For: '+rx.patient_id+' · '+new Date(rx.created_at).toLocaleDateString()+'</div></div>'
+              +'<span class="lc-badge badge-blue" style="flex-shrink:0;">Rx</span></div>'
+              +'<div class="rx-drug"><div class="rx-pill"></div>'
+              +'<div><div class="rx-drug-name">'+(rx.dosage||'—')+'</div>'
+              +'<div class="rx-drug-dose">Duration: '+(rx.duration||'—')+(rx.notes?' · '+rx.notes:'')+'</div></div></div>';
+            list.appendChild(div);
+          });
+        }).catch(function(){list.innerHTML='<div class="empty-msg">⚠ Could not load prescriptions.</div>';});
+      }
+
+      /* ── PATIENT ACTION SHEET ── */
+      var pasPatId='',pasPatName='';
+      function openPasSheet(patId,patName){
+        pasPatId=patId;pasPatName=patName;
+        document.getElementById('pas-name').textContent=patName;
+        document.getElementById('pas-id').textContent=patId;
+        document.getElementById('pat-action-sheet').classList.add('open');
+      }
+      function closePasSheet(){document.getElementById('pat-action-sheet').classList.remove('open');}
+      function openWriteRxFromSheet(){closePasSheet();openWriteRx(pasPatId,pasPatName);}
+      function openAssignLabFromSheet(){closePasSheet();openAssignLab(pasPatId,pasPatName);}
+
+      /* ── DOCTOR DATA ── */
+      function loadDoctorData(docId){
+        fetch(API+'/admin/patients')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var myPatients=data.filter(function(p){
+            var ad=(p.assigned_doctor||'').toLowerCase();
+            return ad.indexOf(docId.toLowerCase())>-1||ad.indexOf(('Dr. '+(currentUser.first_name||'')+' '+(currentUser.last_name||'')).toLowerCase())>-1;
+          });
+          document.getElementById('doc-pat-count').textContent=myPatients.length;
+          var list=document.getElementById('doc-patients-list');
+          list.innerHTML='';
+          if(!myPatients.length){list.innerHTML='<div class="empty-msg">No patients assigned to you yet.</div>';return;}
+          var colors=['linear-gradient(135deg,#667EEA,#764BA2)','linear-gradient(135deg,#FF6B6B,#E85555)','linear-gradient(135deg,#00C49A,#00A882)','linear-gradient(135deg,#FFB800,#FF5A7E)'];
+          myPatients.forEach(function(p,i){
+            var div=document.createElement('div');div.className='list-card';
+            var status=p.status==='Admitted'?'badge-green':p.status==='Critical'?'badge-red':'badge-amber';
+            div.innerHTML='<div class="lc-avatar" style="background:'+colors[i%colors.length]+'">'+((p.first_name||'?')[0]+(p.last_name||'?')[0]).toUpperCase()+'</div>'
+              +'<div class="lc-main"><div class="lc-name">'+p.first_name+' '+p.last_name+'</div><div class="lc-sub">'+p.patient_id+' · '+(p.ward||'—')+'</div></div>'
+              +'<div class="lc-right"><span class="lc-badge '+status+'">'+p.status+'</span></div>';
+            div.onclick=function(){openPasSheet(p.patient_id,p.first_name+' '+p.last_name);};
+            list.appendChild(div);
+          });
+        })
+        .catch(function(){document.getElementById('doc-patients-list').innerHTML='<div class="empty-msg">⚠ Cannot reach server.</div>';});
+
+        fetch(API+'/admin/reports')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var myRep=data.filter(function(r){return r.doctor_id===docId;});
+          var list=document.getElementById('doc-reports-list');
+          list.innerHTML='';
+          if(!myRep.length){list.innerHTML='<div class="empty-msg">No lab reports yet.</div>';return;}
+          myRep.forEach(function(r){
+            var div=document.createElement('div');div.className='report-card';
+            var badge=r.status==='Completed'?'badge-green':r.status==='Pending'?'badge-amber':'badge-red';
+            div.innerHTML='<div class="rc-top"><div class="rc-title">'+r.report_type+'</div><span class="lc-badge '+badge+'">'+r.status+'</span></div>'
+              +'<div class="rc-row"><div><div class="rc-lbl">Patient</div><div class="rc-val">'+r.patient_id+'</div></div>'
+              +'<div><div class="rc-lbl">Date</div><div class="rc-val">'+new Date(r.created_at).toLocaleDateString()+'</div></div></div>';
+            list.appendChild(div);
+          });
+        }).catch(function(){});
+
+        fetch(API+'/admin/patients')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var d=document.getElementById('doc-rx-list');d.innerHTML='';
+          var myPats=data.filter(function(p){
+            var ad=(p.assigned_doctor||'').toLowerCase();
+            return ad.indexOf(docId.toLowerCase())>-1||ad.indexOf(('Dr. '+(currentUser.first_name||'')+' '+(currentUser.last_name||'')).toLowerCase())>-1;
+          });
+          document.getElementById('doc-rx-count').textContent=myPats.length;
+          if(!myPats.length){d.innerHTML='<div class="empty-msg">No patients assigned yet.</div>';return;}
+          myPats.forEach(function(p){
+            var div=document.createElement('div');div.className='list-card';
+            div.innerHTML='<div class="lc-avatar" style="background:linear-gradient(135deg,#667EEA,#764BA2)">'+((p.first_name||'?')[0]+(p.last_name||'?')[0]).toUpperCase()+'</div>'
+              +'<div class="lc-main"><div class="lc-name">'+p.first_name+' '+p.last_name+'</div><div class="lc-sub">'+p.patient_id+' · '+(p.ward||'—')+'</div></div>'
+              +'<div class="lc-right"><span style="font-size:18px;">💊</span></div>';
+            div.onclick=function(){openWriteRx(p.patient_id,p.first_name+' '+p.last_name);};
+            d.appendChild(div);
+          });
+        });
+      }
+
+      /* ── ASSIGN LAB — card suggest ── */
+      var allLabTesters=[];
+      var assignLabPatId='',assignLabPatName='';
+      function openAssignLab(patId,patName){
+        assignLabPatId=patId;assignLabPatName=patName;
+        document.getElementById('al-patient-name').textContent=patName+' ('+patId+')';
+        document.getElementById('al-lab-id-selected').value='';
+        document.getElementById('al-notes').value='';
+        document.getElementById('al-test-type').value='';
+        document.getElementById('al-search').value='';
+        document.getElementById('al-lab-cards').innerHTML='<div class="loading-msg" style="padding:16px 0;">Loading lab testers…</div>';
+        fetch(API+'/admin/lab-testers')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          allLabTesters=data;
+          renderLabCards(data);
+        });
+        document.getElementById('assign-lab-modal').style.display='flex';
+      }
+      function renderLabCards(list){
+        var container=document.getElementById('al-lab-cards');
+        var selected=document.getElementById('al-lab-id-selected').value;
+        if(!list.length){container.innerHTML='<div class="empty-msg" style="padding:16px 0;">No lab testers registered yet.</div>';return;}
+        container.innerHTML='';
+        list.forEach(function(l){
+          var isSelected=selected===l.lab_id;
+          var div=document.createElement('div');
+          div.className='lab-suggest-item'+(isSelected?' selected':'');
+          div.innerHTML='<div class="lsi-av">'+((l.first_name||'?')[0]+(l.last_name||'?')[0]).toUpperCase()+'</div>'
+            +'<div style="flex:1;min-width:0;"><div class="lsi-name">'+l.first_name+' '+l.last_name+'</div><div class="lsi-type">'+(l.lab_type||'Lab Tester')+'</div></div>'
+            +'<span class="lsi-id">'+l.lab_id+'</span>'
+            +'<div class="lsi-check">'+(isSelected?'✓':'')+'</div>';
+          div.onclick=function(){
+            document.getElementById('al-lab-id-selected').value=l.lab_id;
+            renderLabCards(document.getElementById('al-search').value?allLabTesters.filter(function(x){var q=document.getElementById('al-search').value.toLowerCase();return(x.first_name+' '+x.last_name).toLowerCase().indexOf(q)>-1||(x.lab_type||'').toLowerCase().indexOf(q)>-1;}):allLabTesters);
+          };
+          container.appendChild(div);
+        });
+      }
+      function filterLabSuggest(q){
+        if(!q){renderLabCards(allLabTesters);return;}
+        var filtered=allLabTesters.filter(function(l){
+          return(l.first_name+' '+l.last_name).toLowerCase().indexOf(q.toLowerCase())>-1||(l.lab_type||'').toLowerCase().indexOf(q.toLowerCase())>-1||l.lab_id.toLowerCase().indexOf(q.toLowerCase())>-1;
+        });
+        renderLabCards(filtered);
+      }
+      function closeAssignLab(){document.getElementById('assign-lab-modal').style.display='none';}
+      function submitLabAssign(){
+        var labId=document.getElementById('al-lab-id-selected').value;
+        var testType=document.getElementById('al-test-type').value.trim();
+        var notes=document.getElementById('al-notes').value.trim();
+        if(!labId){showAppToast('⚠ Please select a lab tester.');return;}
+        if(!testType){showAppToast('⚠ Enter the test type.');return;}
+        var docId=document.getElementById('doc-id-banner').textContent;
+        fetch(API+'/admin/reports',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({patient_id:assignLabPatId,doctor_id:docId,lab_id:labId,report_type:testType,notes:notes,status:'Pending'})
+        }).then(function(r){return r.json();})
+        .then(function(){closeAssignLab();loadDoctorData(docId);showAppToast('✅ Lab test assigned to '+labId+'!');})
+        .catch(function(){showAppToast('⚠ Could not assign lab test.');});
+      }
+
+      /* ── WRITE PRESCRIPTION MODAL ── */
+      var rxPatId='',rxPatName='';
+      function openWriteRx(patId,patName){
+        rxPatId=patId;rxPatName=patName;
+        document.getElementById('rx-patient-name').textContent=patName+' ('+patId+')';
+        ['rx-medicine','rx-dosage','rx-duration','rx-notes'].forEach(function(id){document.getElementById(id).value='';});
+        document.getElementById('write-rx-modal').style.display='flex';
+      }
+      function closeWriteRx(){document.getElementById('write-rx-modal').style.display='none';}
+      function submitRx(){
+        var med=document.getElementById('rx-medicine').value.trim();
+        var dose=document.getElementById('rx-dosage').value.trim();
+        var dur=document.getElementById('rx-duration').value.trim();
+        var notes=document.getElementById('rx-notes').value.trim();
+        if(!med){showAppToast('⚠ Enter medicine name.');return;}
+        var docId=document.getElementById('doc-id-banner').textContent;
+        fetch(API+'/admin/prescriptions',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({patient_id:rxPatId,doctor_id:docId,medicine_name:med,dosage:dose,duration:dur,notes:notes})
+        }).then(function(r){return r.json();})
+        .then(function(){closeWriteRx();showAppToast('✅ Prescription saved for '+rxPatName+'!');})
+        .catch(function(){showAppToast('⚠ Could not save prescription.');});
+      }
+
+
+      /* ── PATIENT DATA ── */
+      function loadPatientData(patId){
+        fetch(API+'/admin/patients')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var me=data.find(function(p){return p.patient_id===patId;});
+          if(me){
+            document.getElementById('pat-ward-banner').textContent=(me.ward||'—')+' · '+(me.assigned_doctor||'—');
+            document.getElementById('pat-profile-ward').textContent=me.ward||'—';
+            document.getElementById('pat-profile-doc').textContent=me.assigned_doctor||'—';
+            document.getElementById('pat-profile-phone').textContent=me.phone||'—';
+          }
+        });
+
+        fetch(API+'/admin/reports')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var myRep=data.filter(function(r){return r.patient_id===patId;});
+          document.getElementById('pat-rep-count').textContent=myRep.length;
+          document.getElementById('pat-rx-count').textContent=0;
+          var list=document.getElementById('pat-reports-list');
+          var list2=document.getElementById('pat-all-reports');
+          list.innerHTML='';list2.innerHTML='';
+          if(!myRep.length){
+            list.innerHTML='<div class="empty-msg">No reports yet.</div>';
+            list2.innerHTML='<div class="empty-msg">No reports yet.</div>';
+            return;
+          }
+          myRep.forEach(function(r){
+            var badge=r.status==='Completed'?'badge-green':r.status==='Pending'?'badge-amber':'badge-red';
+            var html='<div class="report-card"><div class="rc-top"><div class="rc-title">'+r.report_type+'</div><span class="lc-badge '+badge+'">'+r.status+'</span></div><div class="rc-row"><div><div class="rc-lbl">Ordered by</div><div class="rc-val">'+r.doctor_id+'</div></div><div><div class="rc-lbl">Date</div><div class="rc-val">'+new Date(r.created_at).toLocaleDateString()+'</div></div></div></div>';
+            list.innerHTML+=html;list2.innerHTML+=html;
+          });
+          var rxDiv=document.getElementById('pat-rx-list');
+          fetch(API+'/admin/prescriptions?patient_id='+patId)
+          .then(function(r){return r.json();})
+          .then(function(rxData){
+            document.getElementById('pat-rx-count').textContent=rxData.length;
+            if(!rxData.length){rxDiv.innerHTML='<div class="empty-msg">No prescriptions yet.</div>';return;}
+            rxDiv.innerHTML='';
+            rxData.forEach(function(rx){
+              var div=document.createElement('div');div.className='rx-card';
+              div.innerHTML='<div class="rx-header"><div class="rx-ico">💊</div><div><div class="rx-doc">'+rx.medicine_name+'</div><div class="rx-date">By '+rx.doctor_id+' · '+new Date(rx.created_at).toLocaleDateString()+'</div></div></div>'
+                +'<div class="rx-drug"><div class="rx-pill"></div><div><div class="rx-drug-name">'+(rx.dosage||'—')+'</div><div class="rx-drug-dose">Duration: '+(rx.duration||'—')+(rx.notes?'  ·  '+rx.notes:'')+'</div></div></div>';
+              rxDiv.appendChild(div);
+            });
+          })
+          .catch(function(){rxDiv.innerHTML='<div class="empty-msg">Prescriptions unavailable.</div>';});
+        })
+        .catch(function(){document.getElementById('pat-reports-list').innerHTML='<div class="empty-msg">⚠ Cannot reach server.</div>';});
+      }
+
+      /* ── LAB DATA ── */
+      function loadLabData(labId){
+        fetch(API+'/admin/lab-testers')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var me=data.find(function(l){return l.lab_id===labId;});
+          if(me){
+            document.getElementById('lab-type-banner').textContent=me.lab_type||'Lab Tester';
+            document.getElementById('lab-profile-type').textContent=me.lab_type||'Lab Tester';
+            document.getElementById('lab-profile-type2').textContent=me.lab_type||'—';
+            document.getElementById('lab-profile-phone').textContent=me.phone||'—';
+            document.getElementById('doc-profile-spec2')&&(document.getElementById('doc-profile-spec2').textContent=me.lab_type||'—');
+          }
+        });
+
+        fetch(API+'/admin/reports')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          var pending=data.filter(function(r){return r.status==='Pending';});
+          var done=data.filter(function(r){return r.status==='Completed';});
+          document.getElementById('lab-pending-count').textContent=pending.length;
+          document.getElementById('lab-done-count').textContent=done.length;
+          var list=document.getElementById('lab-pending-list');
+          list.innerHTML='';
+          if(!pending.length){list.innerHTML='<div class="empty-msg">No pending tests!</div>';return;}
+          pending.forEach(function(r){
+            var div=document.createElement('div');div.className='test-card';
+            div.innerHTML='<div class="tc-header"><div><div class="tc-patient">'+r.patient_id+'</div></div><span class="lc-badge badge-amber">Pending</span></div><div class="tc-type">🧪 '+r.report_type+'</div><div class="tc-doc">Ordered by '+r.doctor_id+'</div><div class="tc-actions"><button class="tc-btn tc-btn-primary" onclick="switchTab(\'lab\',\'upload\',document.querySelector(\'[onclick*=upload]\'))">Upload Result</button></div>';
+            list.appendChild(div);
+          });
+        })
+        .catch(function(){document.getElementById('lab-pending-list').innerHTML='<div class="empty-msg">⚠ Cannot reach server.</div>';});
+      }
+
+      /* ── SUBMIT REPORT ── */
+      function submitReport(){
+        var patId=document.getElementById('upload-patient-id').value.trim();
+        var type=document.getElementById('upload-test-type').value.trim();
+        var notes=document.getElementById('upload-notes').value.trim();
+        if(!patId||!type){alert('Please enter Patient ID and Test Type.');return;}
+        var labId=document.getElementById('lab-id-banner').textContent;
+        fetch(API+'/admin/reports',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({patient_id:patId,doctor_id:'TBD',lab_id:labId,report_type:type,notes:notes,status:'Completed'})
+        })
+        .then(function(r){return r.json();})
+        .then(function(){
+          alert('✅ Report submitted! Doctor and Patient have been notified.');
+          document.getElementById('upload-patient-id').value='';
+          document.getElementById('upload-test-type').value='';
+          document.getElementById('upload-notes').value='';
+          loadLabData(labId);
+        })
+        .catch(function(){alert('⚠ Could not submit. Check server.');});
+      }
+
+      /* ── TOAST ── */
+      function showAppToast(msg){var t=document.getElementById('app-toast');t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(-50%) translateY(20px)';},3000);}
+      /* ── SHOW SCREEN AFTER LOGIN ── */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){
+    s.classList.remove('active');
+  });
+  var scr = document.getElementById(id);
+  if(!scr) return;
+  scr.classList.add('active');
+  var role = id==='s-doctor' ? 'doc' : id==='s-patient' ? 'pat' : 'lab';
+  /* hide all panels */
+  scr.querySelectorAll('.scroll-content').forEach(function(c){
+    c.style.display = 'none';
+  });
+  /* show home */
+  var home = document.getElementById(role+'-home');
+  if(home) home.style.display = 'block';
+  /* reset bottom nav to Home */
+  var nav = scr.querySelector('.bottom-nav');
+  if(nav){
+    nav.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+    var first = nav.querySelector('.nav-tab');
+    if(first) first.classList.add('active');
+  }
+}
+      /* ── TAB SWITCHING ── */
+      function switchTab(role, tab, el){
+  var nav = document.querySelector('#s-'+role+' .bottom-nav');
+  if(nav) nav.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  var screen = document.getElementById('s-'+role);
+  if(!screen) return;
+  /* hide all */
+  screen.querySelectorAll('.scroll-content').forEach(function(c){ c.style.display='none'; });
+  /* show target */
+  var target = document.getElementById(role+'-'+tab);
+  if(target) target.style.display = 'block';
+  /* doctor profile — reset inner tabs */
+  if(tab==='profile' && role==='doc'){
+    document.querySelectorAll('.dp-tab').forEach(function(t){ t.classList.remove('active'); });
+    document.querySelectorAll('.dp-panel').forEach(function(p){ p.classList.remove('active'); });
+    var firstTab = document.querySelector('.dp-tab');
+    if(firstTab) firstTab.classList.add('active');
+    var infoPanel = document.getElementById('dp-panel-info');
+    if(infoPanel) infoPanel.classList.add('active');
+  }
+}
+  </script>
+</body>
+</html>
